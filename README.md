@@ -4,7 +4,9 @@ Three people are booked into the wrong workshops. Ada has Letterpress and wants 
 
 Third Seat lets attendees name the **exact seat** they would accept. When those choices form a ring, anyone can submit it. One Gno transaction gives every participant their requested seat. The venue's separate check-in realm reads the resulting roster directly.
 
-[Try the browser rehearsal](https://l-kh.github.io/third-seat/) · [Open the live desk](https://l-kh.github.io/third-seat/live.html)
+[Try the browser rehearsal](https://l-kh.github.io/third-seat/) · [Watch the 89-second demo](https://l-kh.github.io/third-seat/watch.html) · [Open the live desk](https://l-kh.github.io/third-seat/live.html)
+
+[![Three workshop tickets in Third Seat, with two of three holders opted in](evidence/preview.png)](https://l-kh.github.io/third-seat/)
 
 ## Try the exchange
 

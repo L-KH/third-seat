@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f3e9">
+  <title>Watch the demo · Third Seat</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .film {max-width: 960px; padding: 32px 0 40px}
+    .film h1 {font: normal clamp(37px, 6vw, 68px)/1.08 var(--serif); margin: 0 0 20px; letter-spacing: -.04em}
+    .film video {display: block; width: 100%; aspect-ratio: 16 / 9; background: var(--ink); border: 1px solid var(--ink)}
+    .film p {max-width: 65ch; font-size: 1.06rem; line-height: 1.5}
+  </style>
+</head>
+<body>
+  <header class="masthead"><div class="wrap mast-inner">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Third Seat</a>
+    <nav aria-label="Primary navigation"><a href="index.html">Rehearsal</a><a href="live.html">Live desk ↗</a></nav>
+  </div></header>
+  <main class="wrap film">
+    <h1>One exchange, three seats.</h1>
+    <video controls playsinline preload="metadata" aria-label="Third Seat demonstration">
+      <source src="demo.mp4" type="video/mp4">
+      <track kind="captions" src="demo.en.vtt" srclang="en" label="English">
+      <a href="demo.mp4">Download the MP4</a>
+    </video>
+    <p>Follow Ada, Bo and Cy from the original roster to check-in. The final receipt comes from a separate three-wallet run on a local Gno node.</p>
+    <p><a href="index.html">Try the exchange yourself →</a> · <a href="demo.mp4" download>Download video</a></p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,115 @@
+WEBVTT
+
+1
+00:00:00.200 --> 00:00:05.017
+At a sold-out workshop, the person who wants your seat may
+have nothing you want.
+
+2
+00:00:05.017 --> 00:00:07.753
+What if a third person completes the exchange?
+
+3
+00:00:08.408 --> 00:00:10.219
+Meet Ada, Bo, and Cy.
+
+4
+00:00:10.219 --> 00:00:12.462
+Ada wants Field Recording.
+
+5
+00:00:12.462 --> 00:00:14.273
+Bo wants Bookbinding.
+
+6
+00:00:14.273 --> 00:00:16.084
+Cy wants Letterpress.
+
+7
+00:00:16.084 --> 00:00:18.671
+Nobody can make a direct swap.
+
+8
+00:00:19.325 --> 00:00:20.994
+Two people have opted in.
+
+9
+00:00:20.994 --> 00:00:24.934
+Try to settle now, and all three keep their original
+seats.
+
+10
+00:00:27.325 --> 00:00:29.655
+When Cy opts in, the ring closes.
+
+11
+00:00:29.655 --> 00:00:33.468
+Each person has authorized exactly the seat they want.
+
+12
+00:00:34.325 --> 00:00:36.308
+Cy can still change their mind.
+
+13
+00:00:36.308 --> 00:00:41.553
+Withdrawing removes the approval, so a pending exchange
+cannot move a single seat.
+
+14
+00:00:42.325 --> 00:00:43.494
+Cy opts in again.
+
+15
+00:00:43.494 --> 00:00:45.281
+Now settle the whole ring.
+
+16
+00:00:45.281 --> 00:00:50.713
+The three owners rotate together, and the seats never
+exceed workshop capacity.
+
+17
+00:00:51.367 --> 00:00:55.159
+At the door, Ada tries the Letterpress pass they used to
+own.
+
+18
+00:00:55.159 --> 00:00:58.080
+The current roster says the seat belongs to Cy.
+
+19
+00:00:59.367 --> 00:01:00.531
+Now check Cy in.
+
+20
+00:01:00.531 --> 00:01:05.115
+The seat is spent, so it cannot be exchanged or redeemed
+again.
+
+21
+00:01:06.867 --> 00:01:10.855
+Here is a separate run on a local Gno node with three
+signing accounts.
+
+22
+00:01:10.855 --> 00:01:13.158
+It rejects withdrawn and stale approvals.
+
+23
+00:01:13.158 --> 00:01:17.034
+The door realm reads the updated owner and rejects a
+second check-in.
+
+24
+00:01:19.867 --> 00:01:20.608
+Third Seat.
+
+25
+00:01:20.608 --> 00:01:22.698
+An organizer runs the exchange.
+
+26
+00:01:22.698 --> 00:01:28.090
+A separate venue application can verify admission from the
+same on-chain roster.
+
