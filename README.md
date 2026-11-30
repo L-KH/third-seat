@@ -6,6 +6,8 @@ Third Seat lets attendees name the **exact seat** they would accept. When those 
 
 [Try the browser rehearsal](https://l-kh.github.io/third-seat/) · [Watch the 89-second demo](https://l-kh.github.io/third-seat/watch.html) · [Open the live desk](https://l-kh.github.io/third-seat/live.html)
 
+**Public Onyx deployment is awaiting the project's first faucet deposit.** The signed three-wallet exchange recorded below ran on a private node using the Onyx runtime. The live desk shows its deployment status until the public package addresses are verified.
+
 [![Three workshop tickets in Third Seat, with two of three holders opted in](evidence/preview.png)](https://l-kh.github.io/third-seat/)
 
 ## Try the exchange
