@@ -1,0 +1,67 @@
+.handoff {max-width:1040px;padding:clamp(28px,4.2vw,56px) 0 64px}
+.back {font-size:.94rem;font-weight:650}
+.kicker,.ticket-meta,.device-label,.recorded-code figcaption,.wallet-code,.itinerary {font-family:var(--mono)}
+.kicker,.ticket-meta {text-transform:uppercase;letter-spacing:.09em;font-size:.76rem;font-weight:700}
+.kicker {color:var(--orange)}
+.handoff h1 {margin:12px 0 14px;font-size:clamp(48px,6.4vw,82px)}
+.handoff h1 em {color:var(--orange)}
+.setup {font-size:1.08rem;line-height:1.55;max-width:65ch}
+.itinerary {display:flex;list-style:none;padding:0;margin:clamp(22px,3vw,34px) 0 14px;color:var(--muted);font-size:.83rem;line-height:1.5}
+.itinerary li {display:flex;align-items:center}
+.itinerary li+li::before {content:"";width:clamp(13px,3.3vw,48px);height:1px;background:var(--line);margin:0 10px}
+.itinerary [aria-current=step] {color:var(--orange);font-weight:700}
+.devices {display:grid;grid-template-columns:1fr 1fr;align-items:stretch;border:1px solid var(--ink)}
+.device {min-width:0;padding:clamp(20px,3.2vw,38px);display:flex;flex-direction:column;align-items:flex-start}
+.station {background:#fffcf3}
+.attendee {background:#183642;color:#fbf4e4;border-left:2px dashed #c8aa86}
+.device-label {display:flex;align-items:center;gap:10px;padding-bottom:15px;margin-bottom:22px;width:100%;border-bottom:1px solid #bdc4b7}
+.attendee .device-label {border-color:#647b7c}
+.device-label h2 {font:700 .78rem/1.2 var(--mono);text-transform:uppercase;letter-spacing:.1em;margin:0}
+.station-symbol,.phone-symbol {display:inline-block;border:2px solid currentColor;border-radius:2px;position:relative}
+.station-symbol {width:18px;height:12px;margin-bottom:3px}
+.station-symbol::after {position:absolute;content:"";height:2px;width:10px;background:currentColor;left:2px;bottom:-5px}
+.phone-symbol {width:10px;height:16px}
+.station .ticket-meta {color:var(--muted)}
+.device h3 {font:400 clamp(37px,4.2vw,58px)/1.05 var(--serif);letter-spacing:-.055em;margin:8px 0 12px}
+.device-message,.controls details p {line-height:1.52;max-width:41ch}
+.device button,.onyx-link {margin-top:22px;min-height:44px}
+.device .action-primary {border:1px solid var(--ink)}
+.attendee .action-primary {background:#f3caab;color:#142b3b}
+.pass {display:flex;align-items:center;gap:14px}
+.pass img {width:78px;height:64px;object-fit:cover;border:1px solid #c5a88b}
+.pass h3 {font-size:clamp(32px,3.4vw,44px);margin:3px 0 0}
+.pass .ticket-meta {color:#edbe9b}
+.attendee .device-message {color:#ecf0e7;margin-top:16px}
+.recorded-code {display:flex;align-items:center;gap:16px;margin:16px 0 0}
+.recorded-code img {display:block;flex:none;box-sizing:content-box;image-rendering:pixelated;border:1px solid #b1b8af}
+.recorded-code figcaption,.wallet-code {font-size:.78rem;line-height:1.48}
+.recorded-code strong,.wallet-code strong {display:block;font:700 1.5rem/1.3 var(--mono);letter-spacing:.08em;margin:3px 0}
+.recorded-code figcaption span {display:block;max-width:18ch;color:var(--muted)}
+.wallet-code {margin-top:16px;border-left:3px solid #efba94;padding-left:14px}
+.devices[data-step="3"] .station {background:#e6eedb}
+.devices[data-step="3"] #station-title {color:#285536}
+.onyx-link {display:inline-flex;align-items:center;font-weight:700}
+.controls {margin-top:18px;display:flex;gap:18px;align-items:flex-start;justify-content:space-between}
+.controls details {max-width:760px;min-width:0}
+.controls summary,.controls .text-button {cursor:pointer;font-weight:650;min-height:44px;padding:10px 0;line-height:1.35}
+.controls .text-button {margin:0;flex:none}
+.controls details p {margin:10px 0;max-width:65ch}
+.receipt {display:grid;grid-template-columns:max-content 1fr;gap:9px 16px;font-size:.88rem;line-height:1.4}
+.receipt dt {color:var(--muted)}
+.receipt dd {font-family:var(--mono);margin:0;overflow-wrap:anywhere}
+@media(max-width:640px){
+  .handoff {padding-top:24px}
+  .handoff h1 {font-size:clamp(44px,10vw,60px)}
+  .setup {font-size:1rem}
+  .itinerary {font-size:.75rem}
+  .itinerary li+li::before {margin:0 7px}
+  .devices {display:block}
+  .device {padding:20px}
+  .device-label {margin-bottom:16px}
+  .attendee {border:0}
+  .devices:not([data-step="2"]) .attendee,.devices[data-step="2"] .station {display:none}
+  .device h3 {margin-bottom:8px}
+  .controls {gap:6px}
+  .receipt {display:block}
+  .receipt dt {margin-top:11px}
+}

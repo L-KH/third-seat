@@ -194,6 +194,10 @@ footer {border-top:1px solid var(--line);padding:16px 0 24px;display:flex;justif
 }
 @media print {.bench-actions,.request-field,#map-view {display:none!important}}
 .ticket-topline,.stub dt,.request-field,.receipt-table th {font-size:.72rem}
+.pair-explanation {margin-top:7px;color:var(--muted);font-size:.85rem;line-height:1.45}
+.pair-explanation summary {cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.pair-explanation p {max-width:53ch;margin-top:5px}
+.handoff-link {display:inline-block;margin-top:10px;font-size:.88rem;font-weight:650}
 .routing figcaption,.routing #map-status,.lede .local-note,footer {font-size:.75rem}
 @media (max-width:680px) {
   .consent,.action-primary,.action-secondary,.door-button,#map-view button {min-height:44px}

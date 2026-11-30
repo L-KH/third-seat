@@ -15,8 +15,8 @@
 <body data-page="gate">
   <header><div class="frame mast"><a class="brand" href="index.html">Third Seat</a><a id="desk" href="live.html?view=door">Event desk ↗</a></div></header>
   <main class="frame">
-    <span class="edition" id="edition">Venue staff</span>
     <h1 id="title">Admission station</h1>
+    <p class="edition" id="edition">Venue staff</p>
     <p id="intro">Show the attendee a fresh code. Their wallet signs for this seat, and the door verifies the check-in.</p>
     <form id="lookup" hidden>
       <label>Board<input id="board" inputmode="numeric" type="number" min="1" step="1" required></label>
@@ -43,7 +43,7 @@
         <details id="cli" hidden><summary>Sign with gnokey</summary><pre id="command"></pre></details>
       </aside>
     </div>
-    <p class="foot"><a href="live.html?mode=recorded&amp;board=1&amp;stage=redeemed&amp;view=door">Inspect a recorded check-in →</a></p>
+    <p class="foot"><a href="handoff.html">Replay a signed station check-in without a wallet →</a></p>
   </main>
 </body>
 </html>

@@ -420,7 +420,6 @@
     el("add").querySelector("button").disabled = !enabled || !board || board.seats.length >= 32;
     el("holder-panel").hidden = recorded || role !== "board" || !mine || board.status === "draft";
     el("withdraw").disabled = !enabled || !mine?.wanted || board?.status !== "open" || mine.redeemed;
-    el("redeem").disabled = !enabled || !mine || mine.redeemed;
     el("offer").querySelector("button").disabled =
       !enabled || !mine || mine.redeemed || board?.status !== "open" || !el("want").options.length;
     el("check-door").querySelector("button").disabled = busy || !ready;
@@ -532,6 +531,9 @@
       el("board-id").value = board.id;
       el("board-tag").textContent = "Board " + board.id + " / " + board.status;
       el("board-title").textContent = board.title;
+      const connectedHolder = role === "board" && !!mySeat() && !recorded;
+      el("staff-link").hidden = connectedHolder;
+      el("share-door").hidden = connectedHolder;
       el("staff-link").href = link("door");
       el("holder-link").href = link("board");
       el("board-meta").textContent =
@@ -581,9 +583,15 @@
                 : "Holding this seat",
           ),
         );
-        const ticketLink = textNode("a", "Open ticket at door →", "ticket-link");
-        ticketLink.href = link("door", { seat: s.id, address: s.owner });
-        card.append(ticketLink);
+        if (connectedHolder && s.owner === account && board.status !== "draft") {
+          const showSeat = textNode("a", "Show my seat details →", "ticket-link");
+          showSeat.href = "#my-seat";
+          card.append(showSeat);
+        } else if (!connectedHolder) {
+          const lookup = textNode("a", recorded ? "Inspect recorded door result →" : "Read door status →", "ticket-link");
+          lookup.href = link("door", { seat: s.id, address: s.owner });
+          card.append(lookup);
+        }
         el("seats").append(card);
       }
       options(el("door-seat"), board.seats);
@@ -593,8 +601,11 @@
       updateDoorLink();
       const mine = mySeat();
       if (mine) {
-        el("my-seat").textContent =
-          "#" + mine.id + " · " + mine.label + (mine.redeemed ? " · Checked in" : "");
+        el("my-seat").textContent = "Board " + board.id + " · Seat " + mine.id + " · " + mine.label;
+        el("holder-arrival-title").textContent = mine.redeemed ? "Already checked in" : "At the venue";
+        el("holder-arrival").textContent = mine.redeemed
+          ? "This seat has been spent. Staff can check the result on their station."
+          : "Show staff your board and seat number. Scan the fresh QR code they display, or open the attendee link they give you on your wallet device. Match the six characters on both screens, then sign. Staff will see “Admit one” on their station.";
         options(
           el("want"),
           board.seats.filter((s) => s.id !== mine.id && !s.redeemed),
@@ -841,7 +852,6 @@
   el("close-board").addEventListener("click", () => sign("CloseBoard", [board.id]));
   onForm("offer", () => sign("Offer", [board.id, mySeat().id, el("want").value]));
   el("withdraw").addEventListener("click", () => sign("Withdraw", [board.id, mySeat().id]));
-  el("redeem").addEventListener("click", () => sign("Redeem", [board.id, mySeat().id]));
   function clearDoor() {
     doorRequest++;
     el("door-result").textContent = "";
@@ -850,10 +860,15 @@
   }
   function updateDoorLink() {
     if (!board) return;
+    if (recorded) {
+      el("gate-link").hidden = stage?.key === "redeemed";
+      el("gate-link").textContent = "Inspect the recorded check-in →";
+      el("gate-link").href = link("door", {stage:"redeemed", seat:el("door-seat").value, address:el("door-address").value.trim()});
+      return;
+    }
     const gate = new URL("gate.html", location.href);
     gate.searchParams.set("board", board.id);
     gate.searchParams.set("seat", el("door-seat").value || "1");
-    if (recorded) gate.searchParams.set("mode", "recorded");
     el("gate-link").href = gate.href;
     if (
       !recorded &&
@@ -882,7 +897,7 @@
       if (req !== doorRequest) return;
       const guidance = {
         READY:
-          "Ask the current holder to sign Check in with this seat in front of you. Admit once the transaction confirms.",
+          "Open two-device check-in and create a fresh code for this seat. Have the holder scan it or open the attendee link. Admit them when your station displays “Admit one.”",
         "CHECKED IN": "This seat was already spent. A previously spent seat cannot grant another entry.",
         "WRONG HOLDER": "This address does not own the seat.",
         DRAFT: "The organizer has not opened this board.",

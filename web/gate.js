@@ -52,6 +52,16 @@
   const net = window.THIRD_SEAT_NETWORK;
   const client = window.ThirdSeatClient;
   const url = new URL(location.href), holderMode = url.searchParams.has("ref"), incoming = url.searchParams.get("ref");
+  if (url.searchParams.get("mode") === "recorded") {
+    const replay = new URL("live.html", url);
+    replay.searchParams.set("mode", "recorded");
+    replay.searchParams.set("view", "door");
+    replay.searchParams.set("stage", url.searchParams.get("stage") || "redeemed");
+    replay.searchParams.set("board", url.searchParams.get("board") || "1");
+    if (url.searchParams.has("seat")) replay.searchParams.set("seat", url.searchParams.get("seat"));
+    location.replace(replay.href);
+    return;
+  }
   let board, seat, storageKey, session, link, timer, renderedRef;
   let busy = false, finished = false;
   function status(message, state = "") {
@@ -192,7 +202,8 @@
       if (!referencePattern.test(incoming || "")) throw new Error("Invalid station link. Scan a new code at the door.");
       el("instruction-body").textContent = incoming.slice(-6).toUpperCase() + " · Match this code at the door before signing.";
     } else el("lookup").hidden = false;
-    board = positive(url.searchParams.get("board") ?? 1);
+    if (net) el("edition").textContent += " · " + net.chainId;
+    board = positive(url.searchParams.get("board") ?? net?.featuredBoard ?? 1);
     seat = positive(url.searchParams.get("seat") ?? 1, 32);
     el("board").value = board; el("seat").value = seat;
     el("desk").href = "live.html?view=door&board=" + board + "&seat=" + seat;

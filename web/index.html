@@ -22,7 +22,7 @@
     <section class="intro" aria-labelledby="page-title">
       <div class="lede">
         <h1 id="page-title">The three-way <em>swap.</em></h1>
-        <p id="premise">No two holders want each other’s seat. Ada wants Bo’s, Bo wants Cy’s, and Cy wants Ada’s.</p>
+        <p id="premise">All three workshops are full. Ada wants Bo’s seat, Bo wants Cy’s, and Cy wants Ada’s. No pair can trade.</p>
         <p id="dispatch-hint" class="instruction">Cy’s request for Letterpress still needs approval.</p>
         <div class="bench-actions">
           <button id="guide" type="button" class="action-primary">Approve as Cy</button>
@@ -30,9 +30,10 @@
           <a id="public-jump" class="action-primary" href="live.html?board=1#public-proof" hidden>Inspect the public Onyx example ↗</a>
           <a id="door-jump" class="action-secondary" href="#door-title" hidden>Try the rehearsal door</a>
         </div>
-        <p class="local-note">Local rehearsal · You play the fictional ticket holders.
+        <p class="local-note">Wallet-free rehearsal · You play all three holders.
           <a id="public-entry" href="live.html?board=1#public-proof">See public Onyx receipts ↗</a>
         </p>
+        <details id="pair-explanation" class="pair-explanation"><summary>Why can’t two people trade?</summary><p id="pair-example"></p></details>
       </div>
       <figure class="routing" aria-labelledby="map-title">
         <div class="routing-head"><h2 id="map-title">Request map</h2><span id="progress-count">2/3 approved</span></div>
@@ -67,10 +68,11 @@
           <button type="submit" id="check-in" class="door-button" disabled>Check in <span aria-hidden="true">→</span></button>
         </form>
         <p id="door-result" class="door-feedback" aria-live="polite"></p>
+        <a class="handoff-link" href="handoff.html">Replay both sides of a signed QR check-in →</a>
       </section>
     </div>
     <section class="network-row" aria-labelledby="live-title">
-      <div><h2 id="live-title">Live realm</h2><p id="realm-description">This rehearsal runs in your browser. The live desk reads a configured Gno realm.</p><div id="direct-links"><a id="proof-jump" href="live.html?mode=recorded&amp;board=1&amp;stage=settled">Explore the recorded local run ↗</a></div></div>
+      <div><h2 id="live-title">Live event desk</h2><p id="realm-description">Open a board to see its workshop holders and requests.</p><div id="direct-links"><a id="proof-jump" href="live.html?mode=recorded&amp;board=1&amp;stage=settled">Explore the recorded local run ↗</a></div></div>
       <a href="live.html" class="desk-link">Open live desk <span aria-hidden="true">↗</span></a>
     </section>
   </main>

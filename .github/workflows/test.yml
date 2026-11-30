@@ -6,6 +6,22 @@ permissions:
   contents: read
 
 jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Install Chromium for browser tests
+        run: |
+          python3 -m venv "$RUNNER_TEMP/seat-browser"
+          "$RUNNER_TEMP/seat-browser/bin/pip" install playwright==1.57.0
+          "$RUNNER_TEMP/seat-browser/bin/python" -m playwright install --with-deps chromium
+      - name: Exercise the rehearsal and the venue check-in on desktop and phone
+        run: |
+          "$RUNNER_TEMP/seat-browser/bin/python" tests/rehearsal_browser.py
+          "$RUNNER_TEMP/seat-browser/bin/python" tests/attendee_checkin_browser.py
   test:
     runs-on: ubuntu-24.04
     timeout-minutes: 15

@@ -188,9 +188,18 @@
     if (model.settled) title.append("Seats ", element("em","exchanged."));
     else if (!ring.length) title.append("An open ", element("em","loop."));
     else title.append("The " + word + "-way ", element("em","swap."));
+    const pairExplanation = $("pair-explanation");
+    pairExplanation.hidden = model.settled || ring.length !== 3;
+    if (pairExplanation.hidden) pairExplanation.open = false;
+    else {
+      const [first, second, third] = ring;
+      $("pair-example").textContent = attendees[first] + " could take " + attendees[second] + "’s seat. " +
+        "But " + attendees[second] + " wants " + workshops[third].title + ", held by " + attendees[third] +
+        ". Only the third person can complete this trade.";
+    }
     $("premise").textContent = model.settled
       ? ring.map(i => attendees[i] + " took " + workshops[model.wants[i]].title).join(". ") + "." + (remaining.length ? " " + remaining[0] + " kept their seat." : "")
-      : ring.length === 3 ? "No two holders want each other’s seat. " + people(ring.map(i => attendees[i] + " wants " + attendees[model.wants[i]] + "’s")) + "."
+      : ring.length === 3 ? "All three workshops are full. " + people(ring.map((i, n) => attendees[i] + " wants " + attendees[model.wants[i]] + "’s" + (n === 0 ? " seat" : ""))) + ". No pair can trade."
       : ring.length === 2 ? attendees[ring[0]] + " and " + attendees[ring[1]] + " want each other’s seat. " + remaining[0] + " can keep theirs."
       : "These requests do not lead back to a starting seat. A holder can change their request to make a match.";
     const suggestion = model.wants.every(v => v === -1) ? "Start with a request for " : "A return request for ";
@@ -321,7 +330,7 @@
       if (!["https:","http:"].includes(url.protocol)) continue;
       const link = element("a", label); link.href=url.href; $("direct-links").append(link);
     }
-    if ($("direct-links").childElementCount) $("realm-description").textContent="For a signed action, open the configured realm in gnoweb and use its Actions menu.";
+    $("realm-description").textContent = "Anyone can read the roster. Holders use their own funded testnet wallet to approve an exact seat. Once the ring closes, any funded wallet can submit it.";
   }
   buildTickets(); reset(false); linkNetwork();
   $("guide").addEventListener("click",guide); $("settle").addEventListener("click",settle);

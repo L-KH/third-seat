@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f3e9">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Recorded door handoff · Third Seat</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="handoff.css">
+  <script defer src="vendor/qrcode-2.0.4.js"></script>
+  <script defer src="handoff.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to door handoff</a>
+  <header class="masthead"><div class="wrap mast-inner">
+    <a class="brand" href="index.html" aria-label="Third Seat home"><span class="brand-mark" aria-hidden="true"></span>Third Seat</a>
+    <a class="back" href="index.html">Back to rehearsal</a>
+  </div></header>
+  <main class="wrap handoff" id="main" tabindex="-1">
+    <div class="handoff-head">
+      <p class="kicker">Recorded local run · Wallet-free</p>
+      <h1>At the <em>workshop door.</em></h1>
+      <p class="setup">Cy now holds Ada’s Letterpress seat. Follow one check-in from the venue’s station to Cy’s wallet and back.</p>
+    </div>
+    <ol class="itinerary" aria-label="Handoff steps">
+      <li id="issue-step" aria-current="step">Issue code</li><li id="open-step">Open as Cy</li><li id="admit-step">Confirm entry</li>
+    </ol>
+    <p id="loading" role="status">Loading the recorded check-in…</p>
+    <noscript><p>Enable JavaScript for interactive playback or <a href="evidence/local-run.json">read the recorded run</a>.</p></noscript>
+    <div class="devices" id="devices" hidden>
+      <section class="device station" aria-labelledby="station-label">
+        <div class="device-label"><span class="station-symbol" aria-hidden="true"></span><h2 id="station-label">Staff station</h2></div>
+        <p class="ticket-meta" id="board-seat"></p>
+        <h3 id="station-title" tabindex="-1">Ready for Cy</h3>
+        <p id="station-message" class="device-message">Staff opens a check-in code for the person who holds this seat.</p>
+        <figure class="recorded-code" id="code-block" hidden>
+          <img id="qr" alt="QR link to Cy’s recorded view" width="140" height="140">
+          <figcaption>Station code<strong id="staff-code"></strong><span>Scan for the recorded attendee view.</span></figcaption>
+        </figure>
+        <button id="station-action" class="action-primary" type="button">Show the staff code</button>
+        <a id="public-board" class="onyx-link" href="https://onyx.testnets.gno.land/r/g1v8fvz5nxrej2mdrxqleaw0dcrm5sl2qje8ns79/thirdseat:1" hidden>Open the public Onyx board ↗</a>
+      </section>
+      <section class="device attendee" aria-labelledby="attendee-label">
+        <div class="device-label"><span class="phone-symbol" aria-hidden="true"></span><h2 id="attendee-label">Cy’s wallet</h2></div>
+        <div class="pass">
+          <img src="assets/letterpress.png" alt="" width="85" height="68">
+          <div><p class="ticket-meta">Workshop pass</p><h3 id="workshop">Letterpress</h3></div>
+        </div>
+        <p class="device-message" id="holder-message"></p>
+        <div id="wallet-code-block" class="wallet-code" hidden>Matching station code<strong id="holder-code"></strong></div>
+        <button id="holder-action" class="action-primary" type="button" hidden>Replay Cy’s signed check-in</button>
+      </section>
+    </div>
+    <p class="sr-only" id="announcement" role="status"></p>
+    <div class="controls" id="controls" hidden>
+      <details><summary>Inspect this recording</summary>
+        <dl class="receipt" id="receipt"></dl>
+        <p>These are captured results from a signed local Gno run. Each playback step reads the same saved file.</p>
+        <a href="evidence/local-run.json">Open the source recording (JSON) ↗</a>
+      </details>
+      <button class="text-button" id="restart" type="button" hidden>↺ Restart replay</button>
+    </div>
+  </main>
+</body>
+</html>

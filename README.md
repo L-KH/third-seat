@@ -12,11 +12,13 @@ Third Seat lets attendees name the **exact seat** they would accept. When those 
 
 ## Try the exchange
 
-Open [the interactive rehearsal](web/index.html) in a browser. Approve Cy's request and settle the ring. Compare the before and after owners, then try Ada's original pass at Letterpress. Reset, change Bo's requested seat to Letterpress, approve the new choice and try the resulting two-person swap. Cy keeps Bookbinding. The rehearsal runs offline.
+Open [the interactive rehearsal](https://l-kh.github.io/third-seat/). Approve Cy's request and settle the ring. Compare the before and after owners, then try Ada's original pass at Letterpress. Reset, change Bo's requested seat to Letterpress, approve the new choice and try the resulting two-person swap. Cy keeps Bookbinding. For an offline rehearsal, open `web/index.html` from your downloaded checkout.
 
 The [live desk](https://l-kh.github.io/third-seat/live.html?board=2) reads Onyx and asks for a wallet signature for each write. Board 2 was seeded with a complete ring anyone with a funded Onyx wallet can relay once. Its current state is visible to everyone. The [recorded walkthrough](https://l-kh.github.io/third-seat/live.html?mode=recorded&board=1&stage=withdrawn) separately shows six stages of a private-node run, including the withdrawn offer. It never requests a wallet.
 
 ## Use it for an event
+
+KotlinConf handles workshop switches by email. Craftcation alerts waitlisted participants when a spot opens. A first Third Seat pilot would suit an event where wallet-holding attendees can exchange equal-access seats in the same time slot. Its measure of success is the number of people who get the workshop they requested even when nobody cancels. [KotlinConf FAQ](https://kotlinconf.com/faq/) · [Craftcation workshop registration](https://www.craftcationconference.com/account/workshops/)
 
 1. In [Organizer tools](https://l-kh.github.io/third-seat/live.html?view=organizer), create a board for one time slot. Paste workshop names and public wallet addresses from a spreadsheet, review the allocations and publish the roster. Creating the draft and opening an entire roster take two signatures. The final transaction checks the draft is still empty, adds all seats and opens the board atomically. Each wallet holds at most one seat per board. Opening seals the initial roster.
 2. A holder chooses an exact destination seat. They can change or withdraw this offer while the board is open.
@@ -24,6 +26,8 @@ The [live desk](https://l-kh.github.io/third-seat/live.html?board=2) reads Onyx 
 4. At the [admission station](https://l-kh.github.io/third-seat/gate.html), staff select a board and seat and generate a fresh QR code. The holder scans it or opens the link on their wallet device and signs `RedeemAt`. The station verifies its own 128-bit reference through the independent `seatdoor` realm before showing **Admit one**. Staff need no wallet. A previously spent seat or another station's reference cannot grant a new entry. The holder needs Adena in a supported browser or the supplied `gnokey` command.
 
 An address identifies a wallet. The venue handles physical admission and identity checks. Board titles, seat labels, wallet addresses and preferences are public. Use workshop names as labels and keep attendee personal details off-chain.
+
+The [recorded check-in replay](https://l-kh.github.io/third-seat/handoff.html) follows one signed local transaction from the venue’s code to the holder’s wallet and back to the venue. You can inspect both screens without installing a wallet.
 
 ## Gno architecture
 
@@ -52,6 +56,8 @@ python -m http.server 8080 --bind 127.0.0.1 --directory web
 Then open `http://127.0.0.1:8080/`.
 
 Run `node --test` from the repository root. The suite checks the roster import, wallet and network guards, confirmation handling, admission reference and ring discovery. One test compares the live desk with an independent enumeration of all 4,096 four-seat preference graphs and redemption masks.
+
+The [CI workflow](.github/workflows/test.yml) also exercises the wallet-free rehearsal in Chromium at four screen widths and the staff-to-holder handoff with two separate browser contexts. This catches regressions where a holder could spend a pass before receiving the venue’s code. To run those checks locally, install Python Playwright and its Chromium browser, then run `python tests/rehearsal_browser.py` and `python tests/attendee_checkin_browser.py`.
 
 To verify the public demonstration directly from an RPC node, run `node scripts/verify-onyx.cjs` with Node 22 or newer and an internet connection. It checks the transaction hashes and results, final holders and the separate venue realm against the [public receipt index](web/evidence/onyx.json).
 
