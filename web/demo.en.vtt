@@ -1,115 +1,70 @@
 WEBVTT
 
-1
-00:00:00.200 --> 00:00:05.017
-At a sold-out workshop, the person who wants your seat may
-have nothing you want.
+00:00:00.180 --> 00:00:02.335
+Ada has a seat someone else wants.
 
-2
-00:00:05.017 --> 00:00:07.753
-What if a third person completes the exchange?
+00:00:02.335 --> 00:00:03.269
+So does Bo.
 
-3
-00:00:08.408 --> 00:00:10.219
-Meet Ada, Bo, and Cy.
+00:00:03.269 --> 00:00:04.203
+So does Cy.
 
-4
-00:00:10.219 --> 00:00:12.462
+00:00:04.203 --> 00:00:06.287
+Yet no two of them can trade.
+
+00:00:07.380 --> 00:00:09.072
 Ada wants Field Recording.
 
-5
-00:00:12.462 --> 00:00:14.273
+00:00:09.072 --> 00:00:10.438
 Bo wants Bookbinding.
 
-6
-00:00:14.273 --> 00:00:16.084
+00:00:10.438 --> 00:00:11.841
 Cy wants Letterpress.
 
-7
-00:00:16.084 --> 00:00:18.671
-Nobody can make a direct swap.
+00:00:11.841 --> 00:00:14.212
+Together, their requests form a ring.
 
-8
-00:00:19.325 --> 00:00:20.994
-Two people have opted in.
+00:00:15.480 --> 00:00:17.192
+Cy withdraws consent.
 
-9
-00:00:20.994 --> 00:00:24.934
-Try to settle now, and all three keep their original
-seats.
+00:00:18.680 --> 00:00:19.934
+The exchange stops.
 
-10
-00:00:27.325 --> 00:00:29.655
-When Cy opts in, the ring closes.
+00:00:19.934 --> 00:00:21.565
+Everyone keeps their seat.
 
-11
-00:00:29.655 --> 00:00:33.468
-Each person has authorized exactly the seat they want.
+00:00:23.180 --> 00:00:24.438
+Cy opts back in.
 
-12
-00:00:34.325 --> 00:00:36.308
-Cy can still change their mind.
+00:00:24.438 --> 00:00:29.991
+With current consent from all three holders, one Gno
+transaction moves every seat together.
 
-13
-00:00:36.308 --> 00:00:41.553
-Withdrawing removes the approval, so a pending exchange
-cannot move a single seat.
+00:00:35.180 --> 00:00:38.107
+At Letterpress, Ada's old pass is turned away.
 
-14
-00:00:42.325 --> 00:00:43.494
-Cy opts in again.
+00:00:38.107 --> 00:00:41.671
+The door reads the new roster and lets Cy check in
+once.
 
-15
-00:00:43.494 --> 00:00:45.281
-Now settle the whole ring.
+00:00:45.360 --> 00:00:48.096
+Try again, and the same pass is refused.
 
-16
-00:00:45.281 --> 00:00:50.713
-The three owners rotate together, and the seats never
-exceed workshop capacity.
+00:00:49.180 --> 00:00:51.963
+This is the exchange on Gno's Onyx testnet.
 
-17
-00:00:51.367 --> 00:00:55.159
-At the door, Ada tries the Letterpress pass they used to
-own.
+00:00:51.963 --> 00:00:55.393
+A separate admission realm reads the result directly.
 
-18
-00:00:55.159 --> 00:00:58.080
-The current roster says the seat belongs to Cy.
+00:00:56.013 --> 00:00:59.667
+The exchange and the check-in have separate
+transaction receipts.
 
-19
-00:00:59.367 --> 00:01:00.531
-Now check Cy in.
-
-20
-00:01:00.531 --> 00:01:05.115
-The seat is spent, so it cannot be exchanged or redeemed
-again.
-
-21
-00:01:06.867 --> 00:01:10.855
-Here is a separate run on a local Gno node with three
-signing accounts.
-
-22
-00:01:10.855 --> 00:01:13.158
-It rejects withdrawn and stale approvals.
-
-23
-00:01:13.158 --> 00:01:17.034
-The door realm reads the updated owner and rejects a
-second check-in.
-
-24
-00:01:19.867 --> 00:01:20.608
+00:01:01.180 --> 00:01:02.027
 Third Seat.
 
-25
-00:01:20.608 --> 00:01:22.698
-An organizer runs the exchange.
+00:01:02.027 --> 00:01:04.768
+Three people get the workshops they wanted.
 
-26
-00:01:22.698 --> 00:01:28.090
-A separate venue application can verify admission from the
-same on-chain roster.
-
+00:01:04.768 --> 00:01:06.775
+The event stays at capacity.

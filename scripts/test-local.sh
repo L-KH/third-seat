@@ -4,9 +4,15 @@
 set -euo pipefail
 umask 077
 project=$(cd "$(dirname "$0")/.." && pwd)
+if (( $# > 1 )); then echo "Usage: bash scripts/test-local.sh [replay-output.json]" >&2; exit 2; fi
+record_path=
+if (( $# == 1 )); then
+    record_path=$(python3 -c 'import os,sys; print(os.path.abspath(sys.argv[1]))' "$1")
+fi
 cd "$project/gno"
 for program in gno gnokey gnodev curl python3; do command -v "$program" >/dev/null; done
-gno version
+runtime=$(gno version | awk '{print $NF}')
+printf 'gno version: %s\n' "$runtime"
 : "${GNOROOT:?Set GNOROOT to a matching Gno source checkout}"
 
 run_dir=$(mktemp -d "${TMPDIR:-/tmp}/third-seat-test-XXXXXXXX")
@@ -85,8 +91,14 @@ tx() {
     if ! result=$(call "$@" 2>&1) || ! grep -q 'TX HASH:' <<<"$result"; then
         printf 'Failed %s %s\n%s\n' "$1" "$2" "$result" >&2; exit 1
     fi
-    printf '%-5s %-12s height %s  tx %s\n' "$1" "$2" \
-        "$(awk '/HEIGHT:/{print $NF}' <<<"$result")" "$(awk '/TX HASH:/{print $NF}' <<<"$result")"
+    tx_height=$(awk '/HEIGHT:/{print $NF}' <<<"$result")
+    tx_hash=$(awk '/TX HASH:/{print $NF}' <<<"$result")
+    printf '%-5s %-12s height %s  tx %s\n' "$1" "$2" "$tx_height" "$tx_hash"
+}
+record() {
+    python3 "$project/scripts/record-stage.py" "$run_dir/replay.json" "$rpc" "$chain_id" "$runtime" \
+        "$realm" "$door" "$ada" "$bo" "$cy" "$1" "$tx_height" "$tx_hash" "$2" "${3:-}"
+    printf 'Recorded %s at height %s · board snapshot and nine admission queries\n' "$1" "$tx_height"
 }
 rejected() {
     local label=$1 expected=$2 result
@@ -108,22 +120,39 @@ tx ada AddSeat 1 'Letterpress' "$ada"
 tx ada AddSeat 1 'Field Recording' "$bo"
 tx ada AddSeat 1 'Bookbinding' "$cy"
 tx ada OpenBoard 1
+record issued 'Ada opens the three-seat workshop roster.'
 tx ada Offer 1 1 2
 tx bo Offer 1 2 3
 tx cy Offer 1 3 1
+record consented 'Cy approves Letterpress, completing the ring.'
 tx cy Withdraw 1 3
+record withdrawn 'Cy withdraws the offer. Original seats stay with their holders.'
 rejected 'withdrawn consent with current revisions' 'missing approval for next seat' ada Settle 1 1,2,3 1,1,2
 assert_admission 1 "$ada" READY
 assert_admission 2 "$bo" READY
 assert_admission 3 "$cy" READY
 tx cy Offer 1 3 1
+record reoffered 'Cy restores consent with a fresh revision.'
 rejected 'old revisions after re-offer' 'stale approval' ada Settle 1 1,2,3 1,1,1
 tx ada Settle 1 1,2,3 1,1,3
+record settled 'One transaction moves all three attendees to their requested workshops.'
 assert_admission 1 "$cy" READY
 assert_admission 2 "$ada" READY
 assert_admission 3 "$bo" READY
 assert_admission 1 "$ada" 'WRONG HOLDER'
-tx cy Redeem 1 1
+door_challenge=0123456789abcdef0123456789abcdef
+tx cy RedeemAt 1 1 "$door_challenge"
+record redeemed 'Cy signs the Letterpress check-in with the door challenge.' "$door_challenge"
 assert_admission 1 "$cy" 'CHECKED IN'
 rejected 'second check-in' 'seat already checked in' cy Redeem 1 1
+tx ada CreateBoard 'Atomic import'
+tx ada CreateBoard 'Competing roster edits'
+tx ada AddSeat 3 'Prior booking' "$cy"
+tx ada CreateBoard 'Full workshop roster'
+printf '%s\n' "$password" | python3 "$project/scripts/bulk-roster-test.py" \
+    "$run_dir" "$keyring" "$rpc" "$chain_id" "$realm" "$ada" "$bo" "$cy"
+if [[ -n "$record_path" ]]; then
+    mkdir -p "$(dirname "$record_path")"
+    cp "$run_dir/replay.json" "$record_path"
+fi
 printf 'PASS — three signed offers, rollback, atomic rotation and reusable admission.\n'

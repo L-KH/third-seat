@@ -1,27 +1,27 @@
 # Third Seat
 
-Three people are booked into the wrong workshops. Ada has Letterpress and wants Field Recording. Bo has Field Recording and wants Bookbinding. Cy has Bookbinding and wants Letterpress. No pair can make a swap that helps them both. Together they can.
+Three workshops are full. Ada has Letterpress and wants Field Recording. Bo has Field Recording and wants Bookbinding. Cy has Bookbinding and wants Letterpress. No two attendees can help each other, and a waitlist has no vacancy to offer. The three together can all get the workshop they want.
 
 Third Seat lets attendees name the **exact seat** they would accept. When those choices form a ring, anyone can submit it. One Gno transaction gives every participant their requested seat. The venue's separate check-in realm reads the resulting roster directly.
 
-[Try the browser rehearsal](https://l-kh.github.io/third-seat/) · [Watch the 89-second demo](https://l-kh.github.io/third-seat/watch.html) · [Open the live desk](https://l-kh.github.io/third-seat/live.html)
+[Try the exchange](https://l-kh.github.io/third-seat/) · [Watch the film](https://l-kh.github.io/third-seat/watch.html) · [Inspect the public receipt](https://l-kh.github.io/third-seat/live.html?board=1)
 
-**Public Onyx deployment is awaiting the project's first faucet deposit.** The signed three-wallet exchange recorded below ran on a private node using the Onyx runtime. The live desk shows its deployment status until the public package addresses are verified.
+**Live on Onyx.** Three independently signed offers settled together at block **1,526,227**. At block **1,526,228**, Cy signed for Letterpress at the venue's station. The separate admission realm confirms the matching station reference and rejects Ada's former credential. The sample attendees are project-controlled test wallets. [Native board](https://onyx.testnets.gno.land/r/g1v8fvz5nxrej2mdrxqleaw0dcrm5sl2qje8ns79/thirdseat:1) · [Venue record](https://onyx.testnets.gno.land/r/g1v8fvz5nxrej2mdrxqleaw0dcrm5sl2qje8ns79/seatdoor:1/1/g1ujdtjm7y677vv5tddwcwn5eg3eul2t92jllfzs)
 
 [![Three workshop tickets in Third Seat, with two of three holders opted in](evidence/preview.png)](https://l-kh.github.io/third-seat/)
 
 ## Try the exchange
 
-Open [the interactive rehearsal](web/index.html) in a browser. It also runs from a downloaded copy with no install. Complete Cy's consent, withdraw it, then check the roster. All three people still hold their original seats. Restore consent, settle the ring, and check who can use Letterpress. Cy now holds it.
+Open [the interactive rehearsal](web/index.html) in a browser. Approve Cy's request and settle the ring. Compare the before and after owners, then try Ada's original pass at Letterpress. Reset, change Bo's requested seat to Letterpress, approve the new choice and try the resulting two-person swap. Cy keeps Bookbinding. The rehearsal runs offline.
 
-The rehearsal runs on your device. [The live desk](web/live.html) reads network state and requests a wallet signature for each write. The Gno realms also expose native gnoweb pages and can be called directly with `gnokey`.
+The [live desk](https://l-kh.github.io/third-seat/live.html?board=2) reads Onyx and asks for a wallet signature for each write. Board 2 was seeded with a complete ring anyone with a funded Onyx wallet can relay once. Its current state is visible to everyone. The [recorded walkthrough](https://l-kh.github.io/third-seat/live.html?mode=recorded&board=1&stage=withdrawn) separately shows six stages of a private-node run, including the withdrawn offer. It never requests a wallet.
 
 ## Use it for an event
 
-1. The organizer creates a board, adds the workshop allocations and opens the board. Every seat starts with one wallet, and each wallet holds at most one seat per board. Opening seals the initial roster.
+1. In [Organizer tools](https://l-kh.github.io/third-seat/live.html?view=organizer), create a board for one time slot. Paste workshop names and public wallet addresses from a spreadsheet, review the allocations and publish the roster. Creating the draft and opening an entire roster take two signatures. The final transaction checks the draft is still empty, adds all seats and opens the board atomically. Each wallet holds at most one seat per board. Opening seals the initial roster.
 2. A holder chooses an exact destination seat. They can change or withdraw this offer while the board is open.
 3. A relayer supplies the ring in order, together with each seat's current revision. For the example above, the route is `1,2,3`. The last holder wants seat 1. The realm checks every edge before it moves any holder.
-4. At the door, staff look up the attendee's address in the independent admission realm. For a `READY` seat, have the holder sign `Redeem` in front of staff and observe its first transition to `CHECKED IN`. A seat already marked `CHECKED IN` has been spent. Closing a board ends trading and preserves redemption.
+4. At the [admission station](https://l-kh.github.io/third-seat/gate.html), staff select a board and seat and generate a fresh QR code. The holder scans it or opens the link on their wallet device and signs `RedeemAt`. The station verifies its own 128-bit reference through the independent `seatdoor` realm before showing **Admit one**. Staff need no wallet. A previously spent seat or another station's reference cannot grant a new entry. The holder needs Adena in a supported browser or the supplied `gnokey` command.
 
 An address identifies a wallet. The venue handles physical admission and identity checks. Board titles, seat labels, wallet addresses and preferences are public. Use workshop names as labels and keep attendee personal details off-chain.
 
@@ -51,7 +51,15 @@ python -m http.server 8080 --bind 127.0.0.1 --directory web
 
 Then open `http://127.0.0.1:8080/`.
 
-Run `node --test` from the repository root to check the browser client's RPC decoding, wallet and network guards, settlement messages, confirmation handling and ring discovery. The ring-discovery test compares the live desk with an independent enumeration of every possible four-seat preference graph and redemption mask, covering 4,096 board states.
+Run `node --test` from the repository root. The suite checks the roster import, wallet and network guards, confirmation handling, admission reference and ring discovery. One test compares the live desk with an independent enumeration of all 4,096 four-seat preference graphs and redemption masks.
+
+To verify the public demonstration directly from an RPC node, run `node scripts/verify-onyx.cjs` with Node 22 or newer and an internet connection. It checks the transaction hashes and results, final holders and the separate venue realm against the [public receipt index](web/evidence/onyx.json).
+
+| Public module | Import path |
+| --- | --- |
+| Exchange | `gno.land/r/g1v8fvz5nxrej2mdrxqleaw0dcrm5sl2qje8ns79/thirdseat` |
+| Admission | `gno.land/r/g1v8fvz5nxrej2mdrxqleaw0dcrm5sl2qje8ns79/seatdoor` |
+| Ring validator | `gno.land/p/g1v8fvz5nxrej2mdrxqleaw0dcrm5sl2qje8ns79/seatcycle` |
 
 On Linux x86-64, the installer verifies the release and writes its tools and sources into a new directory. From the repository root, run
 
@@ -67,7 +75,7 @@ bash scripts/test-local.sh
 
 The script creates three temporary wallets, starts a disposable node bound to loopback, signs the offers, exercises both rejection paths, and verifies the rotated holders through the independent door realm. It also checks first and repeated redemption. Bash, Python 3 and curl are required.
 
-In the [recorded local run](evidence/local-chain.txt), the valid exchange landed in block 27. The independent door read recognized Cy for Letterpress and rejected Ada, its original holder. Cy redeemed the seat in block 29. The next redemption failed.
+In the [recorded local run](evidence/local-chain.txt), the valid exchange landed in block 27. The independent door read recognized Cy for Letterpress and rejected Ada, its original holder. Cy redeemed the seat in block 29. The next redemption failed. The [six-stage replay fixture](web/evidence/local-run.json) includes the board and nine admission reads at each stage. A [capacity run](evidence/roster-capacity.txt) publishes 32 seats with distinct owners in one guarded transaction.
 
 To reproduce an address-owned set of sources without broadcasting, run the following with a new output directory. The default address belongs to the Third Seat project wallet.
 
@@ -77,4 +85,6 @@ bash scripts/deploy.sh stage /tmp/third-seat-staged
 
 ## Credits
 
-Built for the Gnome Tavern Hackathon on Gno.land. Runtime, node, CLI and gnoweb are from [Gno.land](https://github.com/gnolang/gno). Wallet integration uses the [Adena browser wallet API](https://docs.adena.app/). ChatGPT, Qwen, DeepSeek and Gemini helped explore concepts and critique the demo. The workshop scenario uses fictional participants.
+Built for the Gnome Tavern Hackathon on Gno.land. Runtime, node, CLI and gnoweb are from [Gno.land](https://github.com/gnolang/gno). Wallet integration uses the [Adena browser wallet API](https://docs.adena.app/). The app bundles [DM Serif Text](web/assets/dm-serif-text-LICENSE.txt) and Kazuhiko Arase’s [QR Code Generator](web/vendor/qrcode-LICENSE.txt).
+
+ChatGPT, Qwen, DeepSeek and Gemini contributed concept reviews. The 69-second demo combines recorded product footage, native Onyx evidence and narration generated locally with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M). A separate [illustrated explainer](https://l-kh.github.io/third-seat/notebook.html) was generated with Google NotebookLM. All three attendees in the example are fictional.

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#183139">
+  <meta name="referrer" content="no-referrer">
+  <title>Admission station · Third Seat</title>
+  <link rel="stylesheet" href="gate.css">
+  <script src="network.js" defer></script>
+  <script src="live.js" defer></script>
+  <script src="vendor/qrcode-2.0.4.js" defer></script>
+  <script src="gate.js" defer></script>
+</head>
+<body data-page="gate">
+  <header><div class="frame mast"><a class="brand" href="index.html">Third Seat</a><a id="desk" href="live.html?view=door">Event desk ↗</a></div></header>
+  <main class="frame">
+    <span class="edition" id="edition">Venue staff</span>
+    <h1 id="title">Admission station</h1>
+    <p id="intro">Show the attendee a fresh code. Their wallet signs for this seat, and the door verifies the check-in.</p>
+    <form id="lookup" hidden>
+      <label>Board<input id="board" inputmode="numeric" type="number" min="1" step="1" required></label>
+      <label>Seat<input id="seat" inputmode="numeric" type="number" min="1" max="32" required></label>
+      <button class="secondary">Look up seat</button>
+    </form>
+    <div class="grid">
+      <section class="docket" aria-labelledby="workshop">
+        <p class="eyebrow" id="ticket-id">Workshop allocation</p>
+        <h2 id="workshop">Loading seat…</h2>
+        <p id="holder" class="holder"></p>
+        <div id="status" role="status" aria-live="polite">Checking the network.</div>
+        <button id="action" hidden></button>
+        <button class="secondary" id="refresh" hidden>Check again</button>
+        <a id="tx" hidden>Inspect signed transaction ↗</a>
+      </section>
+      <aside id="instruction">
+        <h2 id="instruction-title">At the door</h2>
+        <p id="instruction-body">Choose the attendee’s board and seat. Keep this station open while the attendee signs.</p>
+        <div id="qr" hidden></div>
+        <p id="stamp" hidden></p>
+        <button class="secondary" id="copy" hidden>Copy attendee link</button>
+        <button class="secondary" id="handoff" hidden>Send to my wallet device</button>
+        <details id="cli" hidden><summary>Sign with gnokey</summary><pre id="command"></pre></details>
+      </aside>
+    </div>
+    <p class="foot"><a href="live.html?mode=recorded&amp;board=1&amp;stage=redeemed&amp;view=door">Inspect a recorded check-in →</a></p>
+  </main>
+</body>
+</html>

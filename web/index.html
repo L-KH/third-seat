@@ -21,21 +21,33 @@
   <main id="main" class="wrap" tabindex="-1">
     <section class="intro" aria-labelledby="page-title">
       <div class="lede">
-        <div class="kicker"><span class="tiny-ticket" aria-hidden="true"></span> Local rehearsal</div>
-        <h1 id="page-title">The seat <em>exchange.</em></h1>
-        <p>Three people hold the workshop seat someone else wants. Close the loop and exchange all three tickets in one move.</p>
+        <h1 id="page-title">The three-way <em>swap.</em></h1>
+        <p id="premise">No two holders want each other’s seat. Ada wants Bo’s, Bo wants Cy’s, and Cy wants Ada’s.</p>
+        <p id="dispatch-hint" class="instruction">Cy’s request for Letterpress still needs approval.</p>
+        <div class="bench-actions">
+          <button id="guide" type="button" class="action-primary">Approve as Cy</button>
+          <button id="settle" type="button" class="action-secondary">Try without consent</button>
+          <a id="public-jump" class="action-primary" href="live.html?board=1#public-proof" hidden>Inspect the public Onyx example ↗</a>
+          <a id="door-jump" class="action-secondary" href="#door-title" hidden>Try the rehearsal door</a>
+        </div>
+        <p class="local-note">Local rehearsal · You play the fictional ticket holders.
+          <a id="public-entry" href="live.html?board=1#public-proof">See public Onyx receipts ↗</a>
+        </p>
       </div>
-      <aside class="dispatch" aria-labelledby="dispatch-title">
-        <div class="dispatch-head"><h2 id="dispatch-title">Exchange status</h2><span class="route" aria-label="Proposed route: seat 1 to 2, 2 to 3, and 3 to 1">01<span>→</span>02<span>→</span>03<span>→</span>01</span></div>
-        <div class="progress-row"><strong id="progress-count">2<span>/3</span></strong><span id="progress-label">holders opted in</span></div>
-        <div class="progress-rail" id="progress-rail" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></div>
-        <button id="settle" class="settle" type="button"><span id="settle-label">Try exchange</span><span aria-hidden="true">→</span></button>
-        <p id="dispatch-hint">Cy’s consent is still needed.</p>
-      </aside>
+      <figure class="routing" aria-labelledby="map-title">
+        <div class="routing-head"><h2 id="map-title">Request map</h2><span id="progress-count">2/3 approved</span></div>
+        <svg id="route-map" viewBox="0 0 600 182" role="img" aria-labelledby="route-desc">
+          <desc id="route-desc"></desc>
+          <defs><marker id="arrow-signed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#f3dfbe"/></marker><marker id="arrow-waiting" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#f2a783"/></marker></defs>
+          <g id="route-edges"></g><g id="route-seats"></g><g id="route-moving" aria-hidden="true"></g>
+        </svg>
+        <figcaption><div id="map-key"><span class="key-line"></span> Approved <span class="key-line pending"></span> Awaiting consent</div>
+        <div id="map-view" hidden><button id="map-before" type="button" aria-pressed="false">Before</button><button id="map-after" type="button" aria-pressed="true">After</button></div><span id="map-status">Seat ownership</span></figcaption>
+      </figure>
     </section>
     <section class="ticket-section" aria-labelledby="tickets-title">
       <div class="section-bar">
-        <div><h2 id="tickets-title">Workshop tickets</h2><p id="tickets-hint">Manage each holder’s permission to trade.</p></div>
+        <div><h2 id="tickets-title">Workshop tickets</h2><p id="tickets-hint">Change a request or withdraw an approval.</p></div>
         <button class="text-button" id="reset" type="button"><span aria-hidden="true">↺</span> Reset rehearsal</button>
       </div>
       <div id="tickets" class="ticket-grid"></div>
@@ -43,13 +55,13 @@
     <noscript><p class="notice">Enable JavaScript to run the local rehearsal. Use the <a href="live.html">live desk</a> for the Gno realm.</p></noscript>
     <div class="desk-grid">
       <section class="record" aria-labelledby="record-title">
-        <div class="section-bar compact"><h2 id="record-title">Exchange receipt</h2><span class="micro">Local record</span></div>
-        <p class="empty-receipt" id="empty-receipt">The receipt appears after the three holders exchange seats.</p>
+        <div class="section-bar compact"><h2 id="record-title">Exchange receipt</h2></div>
+        <p class="empty-receipt" id="empty-receipt">The receipt appears when a group trades seats.</p>
         <div id="receipt" hidden></div>
         <details id="history"><summary>Activity log <span id="history-count"></span></summary><ol id="activity"></ol></details>
       </section>
       <section class="door" aria-labelledby="door-title">
-        <div class="section-bar compact"><h2 id="door-title">Door check</h2><span class="micro">Entry desk</span></div>
+        <div class="section-bar compact"><h2 id="door-title" tabindex="-1">Door check</h2></div>
         <p id="door-hint">After the exchange, present a holder’s pass at the workshop door.</p>
         <form id="door-form"><div class="field-row"><label>Workshop seat<select id="door-seat" disabled></select></label><label>Presenter<select id="door-holder" disabled></select></label></div>
           <button type="submit" id="check-in" class="door-button" disabled>Check in <span aria-hidden="true">→</span></button>
@@ -58,7 +70,7 @@
       </section>
     </div>
     <section class="network-row" aria-labelledby="live-title">
-      <div><h2 id="live-title">Live realm</h2><p id="realm-description">This rehearsal runs in your browser. The live desk reads a configured Gno realm.</p><div id="direct-links"></div></div>
+      <div><h2 id="live-title">Live realm</h2><p id="realm-description">This rehearsal runs in your browser. The live desk reads a configured Gno realm.</p><div id="direct-links"><a id="proof-jump" href="live.html?mode=recorded&amp;board=1&amp;stage=settled">Explore the recorded local run ↗</a></div></div>
       <a href="live.html" class="desk-link">Open live desk <span aria-hidden="true">↗</span></a>
     </section>
   </main>

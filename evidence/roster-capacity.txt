@@ -1,0 +1,13 @@
+gno version: v1.8.0-rc.1
+Loopback chain third-seat-test-489029
+Registry gno.land/r/demo/thirdseat
+Independent consumer gno.land/r/demo/seatdoor
+Rejected board 2 bulk transaction (holder already has a seat)
+Board 2 stayed an empty draft after the third allocation failed.
+Confirmed board 2 in one transaction · AssertEmptyDraft + 3 × AddSeat + OpenBoard
+HEIGHT:     43 GAS USED:   4944238 TX HASH:    JUpR/I3B1jigivGg67GEbT0+WV4/NAZyWgvq6KMA4us=
+Rejected board 3 bulk transaction (bulk roster requires an empty draft)
+Board 3 retained its prior roster after the empty-draft guard failed.
+Confirmed board 4 in one transaction · AssertEmptyDraft + 32 × AddSeat + OpenBoard
+HEIGHT:     47 GAS USED:   48682715 TX HASH:    lmLU2ug3j+4Wf9h73m/md44/H6TN9uY6VFR2n8zxzFU=
+Full-capacity roster verified · 32 unique owners, 32 ordered 80-byte labels.

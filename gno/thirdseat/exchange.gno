@@ -16,6 +16,7 @@ type ticket struct {
 	want int
 	revision uint64
 	redeemed bool
+	doorReference string
 }
 
 type boardState struct {
@@ -216,13 +217,33 @@ func CloseBoard(cur realm, board uint64) {
 // Redeem is called by the current holder at the door. The ticket is then
 // spent and can never change owners or be redeemed a second time.
 func Redeem(cur realm, board uint64, seat int) {
+	redeem(caller(cur), board, seat, "")
+}
+
+// RedeemAt binds a holder's single redemption to a fresh 128-bit challenge
+// displayed at a venue station. A station compares the final on-chain value
+// with the reference it generated locally.
+func RedeemAt(cur realm, board uint64, seat int, reference string) {
+	if len(reference) != 32 {
+		panic("expected a 32-character lowercase hex door reference")
+	}
+	for _, c := range reference {
+		if !((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f')) {
+			panic("expected a 32-character lowercase hex door reference")
+		}
+	}
+	redeem(caller(cur), board, seat, reference)
+}
+
+func redeem(actor address, board uint64, seat int, reference string) {
 	b := lookup(board)
 	if b.status == "draft" {
 		panic("roster has not opened")
 	}
-	s := b.holder(caller(cur), seat)
+	s := b.holder(actor, seat)
 	s.want = 0
 	s.redeemed = true
+	s.doorReference = reference
 	s.revision++
 }
 
@@ -232,5 +253,6 @@ func SeatCount(board uint64) int { return len(lookup(board).seats) }
 func Label(board uint64, seat int) string { return lookup(board).ticket(seat).label }
 func Owner(board uint64, seat int) address { return lookup(board).ticket(seat).holder }
 func IsRedeemed(board uint64, seat int) bool { return lookup(board).ticket(seat).redeemed }
+func DoorReference(board uint64, seat int) string { return lookup(board).ticket(seat).doorReference }
 func Revision(board uint64, seat int) uint64 { return lookup(board).ticket(seat).revision }
 func Wanted(board uint64, seat int) int { return lookup(board).ticket(seat).want }

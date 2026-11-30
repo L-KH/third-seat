@@ -1,0 +1,68 @@
+{
+  "network": {
+    "chainId": "onyx-1",
+    "rpcUrl": "https://rpc.onyx.testnets.gno.land"
+  },
+  "registry": "gno.land/r/g1v8fvz5nxrej2mdrxqleaw0dcrm5sl2qje8ns79/thirdseat",
+  "door": "gno.land/r/g1v8fvz5nxrej2mdrxqleaw0dcrm5sl2qje8ns79/seatdoor",
+  "purePackage": "gno.land/p/g1v8fvz5nxrej2mdrxqleaw0dcrm5sl2qje8ns79/seatcycle",
+  "actors": {
+    "Ada": "g15e0vpaff22n77kmfkpe7n7s858vdaktsmzk9nf",
+    "Bo": "g1a6mwhyqfxen9h5xn2su4a68ff6cl8cweu60rme",
+    "Cy": "g1ujdtjm7y677vv5tddwcwn5eg3eul2t92jllfzs"
+  },
+  "reference": "7468697264736561742d64656d6f3031",
+  "transactions": [
+    {
+      "action": "Publish seatcycle",
+      "height": 1526182,
+      "hash": "271BB339FBB5D62A505D2F143AB1E317DC7CE4AD94E532DEE017830D0D01EB38"
+    },
+    {
+      "action": "Publish thirdseat",
+      "height": 1526194,
+      "hash": "BA487AD7F9FF7E50C94F0EE2270D4CED76528AB0CBA1F3FE84B53657ED122892"
+    },
+    {
+      "action": "Publish seatdoor",
+      "height": 1526204,
+      "hash": "8EE2AD526339B3C92B76D1BB2955152FB536ECA23D77D5AD49843BFB25039245"
+    },
+    {
+      "action": "Offer 1 1 2",
+      "signer": "ada",
+      "height": 1526224,
+      "hash": "C6334C0874A82AD61672445E0F391369E17E7607165D2FE580E71281AD45C5F4"
+    },
+    {
+      "action": "Offer 1 2 3",
+      "signer": "bo",
+      "height": 1526225,
+      "hash": "D89BB4B52CC0CF144693A14976927486A138BE5B82163738F2D427378C6954D4"
+    },
+    {
+      "action": "Offer 1 3 1",
+      "signer": "cy",
+      "height": 1526226,
+      "hash": "E6F595E92C296A92037872BB5E2BB484D7A99DE67BF9D77BD7A783075B74791C"
+    },
+    {
+      "action": "Settle 1 1,2,3 1,1,1",
+      "signer": "thirdseat",
+      "height": 1526227,
+      "hash": "141CB5930F29A06695B96B061A7D46A4B5B9EA58AE4F43239BE51D217E0BDC29"
+    },
+    {
+      "action": "RedeemAt 1 1 7468697264736561742d64656d6f3031",
+      "signer": "cy",
+      "height": 1526228,
+      "hash": "A88AA98FF7A2A26A48E68FCD2FE9D3CF765C095F180F5FC1414C6899C7A2840E"
+    },
+    {
+      "action": "CloseBoard 1",
+      "signer": "thirdseat",
+      "height": 1526229,
+      "hash": "9EB33EF9D181662A30A9DBEDD71C1597B70D01DC2FFE52D337EF236777996A97"
+    }
+  ]
+}

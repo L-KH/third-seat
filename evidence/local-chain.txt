@@ -1,33 +1,72 @@
 gno version: v1.8.0-rc.1
+=== RUN   TestRingVerification
+--- PASS: TestRingVerification (0.01s)
+--- GAS:  643842
+=== RUN   TestPairAndRepeatedSeat
+--- PASS: TestPairAndRepeatedSeat (0.00s)
+--- GAS:  470681
+ok      ./seatcycle 	4.50s
+=== RUN   TestWithdrawRestoreAndSettle
+--- PASS: TestWithdrawRestoreAndSettle (0.05s)
+--- GAS:  24626367
+=== RUN   TestRosterAuthorityAndRedemption
+--- PASS: TestRosterAuthorityAndRedemption (0.01s)
+--- GAS:  7968390
+=== RUN   TestBulkRosterRequiresOrganizerAndEmptyDraft
+--- PASS: TestBulkRosterRequiresOrganizerAndEmptyDraft (0.00s)
+--- GAS:  4556095
+ok      ./thirdseat 	5.20s
+=== RUN   TestDoorReadsCurrentLedger
+--- PASS: TestDoorReadsCurrentLedger (0.03s)
+--- GAS:  5297014
+=== RUN   TestStationChallengeOnlyConfirmsTheHolderAndOneRedemption
+--- PASS: TestStationChallengeOnlyConfirmsTheHolderAndOneRedemption (0.01s)
+--- GAS:  5271621
+ok      ./seatdoor 	5.34s
 Test signers
-  Ada  g1v9egh6yeqaehnyqlyjmqkwxgkzx7d988vmw263
-  Bo   g1mkne4lkyuve8zfxuwpkm6av5e6mvhqd7lm7vqk
-  Cy   g1a3nc7mstpurrdql3ypaxl7t2mcqhlaa75gc82u
-Loopback chain third-seat-test-467444
+  Ada  g15v76yukhclyqghs64ylk3yjagajtzwlj4ulrjj
+  Bo   g1zkeaj4ehg0swjh6prvs3jhlcwpk4xk2x57rrjj
+  Cy   g199mpv5nsx6s84kqfdw4tw3e209zk20qz3fldsf
+Loopback chain third-seat-test-483250
 Registry gno.land/r/demo/thirdseat
 Independent consumer gno.land/r/demo/seatdoor
-ada   CreateBoard  height 3  tx AwiKq5G4KGXh/Q3QlSLm7qYnM6xq2h4/qzV46AJadZI=
+ada   CreateBoard  height 3  tx ZWKk3kYq7JTJbT60OepKEALOQib+J6jg/6M/d9otQX0=
 Issued roster · 1 Letterpress (Ada) · 2 Field Recording (Bo) · 3 Bookbinding (Cy)
-ada   AddSeat      height 5  tx dteJUCafuJvanAg6E37jeava7UwrCaETgceTX4SACqI=
-ada   AddSeat      height 7  tx ykyUVGtuhyFU8I+32rAYl1+pr6OF7mm+0ctr5R/ErEc=
-ada   AddSeat      height 9  tx TxlpSkQaacfCfsSrRnYRvn640rd3ehJeDs5J42XrAOg=
-ada   OpenBoard    height 11  tx QjEnf9eipawnI5LhB/srvhsouTiQeGmnAHNblQv2yQ8=
-ada   Offer        height 13  tx /ejtVqW+qpfwMUfRc8ab652h3cxJueFBc7K4NnZCHQE=
-bo    Offer        height 15  tx 1ebGhEM6wrnM2aeuQFGjyFJ5WEydswPAH95ZgUtYM68=
-cy    Offer        height 17  tx uYFLNEmcR5vAvJOBOMinYl6Z5jwlL6ZOnibTy3r3Fuo=
-cy    Withdraw     height 19  tx V1dmBIL4AqSNc6vB+p0/3kgcgoN44rdulq+AOp7xDDs=
+ada   AddSeat      height 5  tx pcTd4U3VCYG9cglcarw3XXH9TjLHRrq76S2nBW8R+VI=
+ada   AddSeat      height 7  tx 8Fy2GCORWeo/MoKE4yuaZTE4TnKOOqDe3rK+WF14soU=
+ada   AddSeat      height 9  tx VGU0HtlOiywxwARhjqnJNDJO2GIyj/wZagOd/4xFhk8=
+ada   OpenBoard    height 11  tx 5cAoSC1ZjyWos/tcOULKteZ5KyC5eJn+bPXpMoncCcY=
+Recorded issued at height 11 · board snapshot and nine admission queries
+ada   Offer        height 13  tx WAPPBsIRwfBzzLzvRnsPVboQdGvizfj8Sq41eOWS3Hw=
+bo    Offer        height 15  tx hSPMCAPmC7Yib7VMB+eA2DKocKz0d9CmEZOgVOlNDuA=
+cy    Offer        height 17  tx 17qTyKCcLm8H0AFs+zvhaUwzJXQWX0x8Zk3v/+8cC0I=
+Recorded consented at height 17 · board snapshot and nine admission queries
+cy    Withdraw     height 19  tx 1xUvO/fWQ7Kgf2aFoIwsYIzQMFrW/88EXq9Pez3MfSs=
+Recorded withdrawn at height 19 · board snapshot and nine admission queries
 Rejected withdrawn consent with current revisions (missing approval for next seat)
-Seat Door · seat 1 · g1v9egh6yeqaehnyqlyjmqkwxgkzx7d988vmw263 · READY
-Seat Door · seat 2 · g1mkne4lkyuve8zfxuwpkm6av5e6mvhqd7lm7vqk · READY
-Seat Door · seat 3 · g1a3nc7mstpurrdql3ypaxl7t2mcqhlaa75gc82u · READY
-cy    Offer        height 23  tx gcVA0G+va0g1gA6r07nT1CWpBN4B1RCxKwEd3UQ7X5Q=
+Seat Door · seat 1 · g15v76yukhclyqghs64ylk3yjagajtzwlj4ulrjj · READY
+Seat Door · seat 2 · g1zkeaj4ehg0swjh6prvs3jhlcwpk4xk2x57rrjj · READY
+Seat Door · seat 3 · g199mpv5nsx6s84kqfdw4tw3e209zk20qz3fldsf · READY
+cy    Offer        height 23  tx j8HmDnlVusP3CzNY84YDwhsoGx7+iFpCYFk3nUBcx7Q=
+Recorded reoffered at height 23 · board snapshot and nine admission queries
 Rejected old revisions after re-offer (stale approval)
-ada   Settle       height 27  tx 4gvMiMWJi0OEZggtjycZbBge59jBdmSDJtk1a97fc4A=
-Seat Door · seat 1 · g1a3nc7mstpurrdql3ypaxl7t2mcqhlaa75gc82u · READY
-Seat Door · seat 2 · g1v9egh6yeqaehnyqlyjmqkwxgkzx7d988vmw263 · READY
-Seat Door · seat 3 · g1mkne4lkyuve8zfxuwpkm6av5e6mvhqd7lm7vqk · READY
-Seat Door · seat 1 · g1v9egh6yeqaehnyqlyjmqkwxgkzx7d988vmw263 · WRONG HOLDER
-cy    Redeem       height 29  tx sW52dlnehzx4DVRMjiXgww7XPQABtkuqekoNA5rlTQg=
-Seat Door · seat 1 · g1a3nc7mstpurrdql3ypaxl7t2mcqhlaa75gc82u · CHECKED IN
+ada   Settle       height 27  tx isjGVqSn+emvPqKkX4rPL7LsHP80eNVXLVj5JR0mnhk=
+Recorded settled at height 27 · board snapshot and nine admission queries
+Seat Door · seat 1 · g199mpv5nsx6s84kqfdw4tw3e209zk20qz3fldsf · READY
+Seat Door · seat 2 · g15v76yukhclyqghs64ylk3yjagajtzwlj4ulrjj · READY
+Seat Door · seat 3 · g1zkeaj4ehg0swjh6prvs3jhlcwpk4xk2x57rrjj · READY
+Seat Door · seat 1 · g15v76yukhclyqghs64ylk3yjagajtzwlj4ulrjj · WRONG HOLDER
+cy    RedeemAt     height 29  tx ZOk9kpEl2nEdUyAMIl1t6vI0SRdcUsfA8jd67bAdgPk=
+Recorded redeemed at height 29 · board snapshot and nine admission queries
+Seat Door · seat 1 · g199mpv5nsx6s84kqfdw4tw3e209zk20qz3fldsf · CHECKED IN
 Rejected second check-in (seat already checked in)
+ada   CreateBoard  height 33  tx ZhL+F3ob583rWPKowmSFJycIbeL0SHBS33aTqoa7q6Y=
+ada   CreateBoard  height 35  tx UdXhCzIfzWE4cZN8vuBmTV2d/Ds+Ujk0qmLSBZeAIK8=
+ada   AddSeat      height 37  tx fUrklrG6m1yDeymQEFchhTxYqkGzV6UgdugrQXLg28U=
+Rejected board 2 bulk transaction (holder already has a seat)
+Board 2 stayed an empty draft after the third allocation failed.
+Confirmed board 2 in one transaction · AssertEmptyDraft + 3 × AddSeat + OpenBoard
+HEIGHT:     41 TX HASH:    Pk9syLdiiejYxQTIlHQU2U/Qwe8y3UciCSdT+HFhaNY=
+Rejected board 3 bulk transaction (bulk roster requires an empty draft)
+Board 3 retained its prior roster after the empty-draft guard failed.
 PASS — three signed offers, rollback, atomic rotation and reusable admission.

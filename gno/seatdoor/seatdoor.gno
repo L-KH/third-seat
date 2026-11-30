@@ -21,6 +21,16 @@ func Admission(board uint64, seat int, attendee address) string {
 	return "READY"
 }
 
+// VerifyCheckIn lets a station check its own fresh challenge. An earlier
+// redemption, a legacy check-in and a different station return false.
+func VerifyCheckIn(board uint64, seat int, reference string) bool {
+	if len(reference) != 32 || board < 1 || board > thirdseat.BoardCount() ||
+		seat < 1 || seat > thirdseat.SeatCount(board) {
+		return false
+	}
+	return thirdseat.IsRedeemed(board, seat) && thirdseat.DoorReference(board, seat) == reference
+}
+
 func Render(path string) string {
 	intro := "# Third Seat · Door register\n\n"
 	path = strings.Trim(path, "/")

@@ -1,0 +1,545 @@
+{
+  "schemaVersion": 1,
+  "network": {
+    "chainId": "third-seat-test-483250",
+    "runtime": "v1.8.0-rc.1",
+    "kind": "local"
+  },
+  "registry": "gno.land/r/demo/thirdseat",
+  "door": "gno.land/r/demo/seatdoor",
+  "boardId": 1,
+  "actors": {
+    "Ada": "g15v76yukhclyqghs64ylk3yjagajtzwlj4ulrjj",
+    "Bo": "g1zkeaj4ehg0swjh6prvs3jhlcwpk4xk2x57rrjj",
+    "Cy": "g199mpv5nsx6s84kqfdw4tw3e209zk20qz3fldsf"
+  },
+  "stages": [
+    {
+      "key": "issued",
+      "height": 11,
+      "hash": "5cAoSC1ZjyWos/tcOULKteZ5KyC5eJn+bPXpMoncCcY=",
+      "action": "Ada opens the three-seat workshop roster.",
+      "board": {
+        "id": 1,
+        "title": "Town Hall",
+        "organizer": "g15v76yukhclyqghs64ylk3yjagajtzwlj4ulrjj",
+        "status": "open",
+        "settlements": 0,
+        "lastRoute": "",
+        "seats": [
+          {
+            "id": 1,
+            "label": "Letterpress",
+            "owner": "g15v76yukhclyqghs64ylk3yjagajtzwlj4ulrjj",
+            "wanted": 0,
+            "revision": 0,
+            "redeemed": false
+          },
+          {
+            "id": 2,
+            "label": "Field Recording",
+            "owner": "g1zkeaj4ehg0swjh6prvs3jhlcwpk4xk2x57rrjj",
+            "wanted": 0,
+            "revision": 0,
+            "redeemed": false
+          },
+          {
+            "id": 3,
+            "label": "Bookbinding",
+            "owner": "g199mpv5nsx6s84kqfdw4tw3e209zk20qz3fldsf",
+            "wanted": 0,
+            "revision": 0,
+            "redeemed": false
+          }
+        ]
+      },
+      "admissions": [
+        {
+          "seat": 1,
+          "address": "g15v76yukhclyqghs64ylk3yjagajtzwlj4ulrjj",
+          "result": "READY"
+        },
+        {
+          "seat": 1,
+          "address": "g1zkeaj4ehg0swjh6prvs3jhlcwpk4xk2x57rrjj",
+          "result": "WRONG HOLDER"
+        },
+        {
+          "seat": 1,
+          "address": "g199mpv5nsx6s84kqfdw4tw3e209zk20qz3fldsf",
+          "result": "WRONG HOLDER"
+        },
+        {
+          "seat": 2,
+          "address": "g15v76yukhclyqghs64ylk3yjagajtzwlj4ulrjj",
+          "result": "WRONG HOLDER"
+        },
+        {
+          "seat": 2,
+          "address": "g1zkeaj4ehg0swjh6prvs3jhlcwpk4xk2x57rrjj",
+          "result": "READY"
+        },
+        {
+          "seat": 2,
+          "address": "g199mpv5nsx6s84kqfdw4tw3e209zk20qz3fldsf",
+          "result": "WRONG HOLDER"
+        },
+        {
+          "seat": 3,
+          "address": "g15v76yukhclyqghs64ylk3yjagajtzwlj4ulrjj",
+          "result": "WRONG HOLDER"
+        },
+        {
+          "seat": 3,
+          "address": "g1zkeaj4ehg0swjh6prvs3jhlcwpk4xk2x57rrjj",
+          "result": "WRONG HOLDER"
+        },
+        {
+          "seat": 3,
+          "address": "g199mpv5nsx6s84kqfdw4tw3e209zk20qz3fldsf",
+          "result": "READY"
+        }
+      ]
+    },
+    {
+      "key": "consented",
+      "height": 17,
+      "hash": "17qTyKCcLm8H0AFs+zvhaUwzJXQWX0x8Zk3v/+8cC0I=",
+      "action": "Cy approves Letterpress, completing the ring.",
+      "board": {
+        "id": 1,
+        "title": "Town Hall",
+        "organizer": "g15v76yukhclyqghs64ylk3yjagajtzwlj4ulrjj",
+        "status": "open",
+        "settlements": 0,
+        "lastRoute": "",
+        "seats": [
+          {
+            "id": 1,
+            "label": "Letterpress",
+            "owner": "g15v76yukhclyqghs64ylk3yjagajtzwlj4ulrjj",
+            "wanted": 2,
+            "revision": 1,
+            "redeemed": false
+          },
+          {
+            "id": 2,
+            "label": "Field Recording",
+            "owner": "g1zkeaj4ehg0swjh6prvs3jhlcwpk4xk2x57rrjj",
+            "wanted": 3,
+            "revision": 1,
+            "redeemed": false
+          },
+          {
+            "id": 3,
+            "label": "Bookbinding",
+            "owner": "g199mpv5nsx6s84kqfdw4tw3e209zk20qz3fldsf",
+            "wanted": 1,
+            "revision": 1,
+            "redeemed": false
+          }
+        ]
+      },
+      "admissions": [
+        {
+          "seat": 1,
+          "address": "g15v76yukhclyqghs64ylk3yjagajtzwlj4ulrjj",
+          "result": "READY"
+        },
+        {
+          "seat": 1,
+          "address": "g1zkeaj4ehg0swjh6prvs3jhlcwpk4xk2x57rrjj",
+          "result": "WRONG HOLDER"
+        },
+        {
+          "seat": 1,
+          "address": "g199mpv5nsx6s84kqfdw4tw3e209zk20qz3fldsf",
+          "result": "WRONG HOLDER"
+        },
+        {
+          "seat": 2,
+          "address": "g15v76yukhclyqghs64ylk3yjagajtzwlj4ulrjj",
+          "result": "WRONG HOLDER"
+        },
+        {
+          "seat": 2,
+          "address": "g1zkeaj4ehg0swjh6prvs3jhlcwpk4xk2x57rrjj",
+          "result": "READY"
+        },
+        {
+          "seat": 2,
+          "address": "g199mpv5nsx6s84kqfdw4tw3e209zk20qz3fldsf",
+          "result": "WRONG HOLDER"
+        },
+        {
+          "seat": 3,
+          "address": "g15v76yukhclyqghs64ylk3yjagajtzwlj4ulrjj",
+          "result": "WRONG HOLDER"
+        },
+        {
+          "seat": 3,
+          "address": "g1zkeaj4ehg0swjh6prvs3jhlcwpk4xk2x57rrjj",
+          "result": "WRONG HOLDER"
+        },
+        {
+          "seat": 3,
+          "address": "g199mpv5nsx6s84kqfdw4tw3e209zk20qz3fldsf",
+          "result": "READY"
+        }
+      ]
+    },
+    {
+      "key": "withdrawn",
+      "height": 19,
+      "hash": "1xUvO/fWQ7Kgf2aFoIwsYIzQMFrW/88EXq9Pez3MfSs=",
+      "action": "Cy withdraws the offer. Original seats stay with their holders.",
+      "board": {
+        "id": 1,
+        "title": "Town Hall",
+        "organizer": "g15v76yukhclyqghs64ylk3yjagajtzwlj4ulrjj",
+        "status": "open",
+        "settlements": 0,
+        "lastRoute": "",
+        "seats": [
+          {
+            "id": 1,
+            "label": "Letterpress",
+            "owner": "g15v76yukhclyqghs64ylk3yjagajtzwlj4ulrjj",
+            "wanted": 2,
+            "revision": 1,
+            "redeemed": false
+          },
+          {
+            "id": 2,
+            "label": "Field Recording",
+            "owner": "g1zkeaj4ehg0swjh6prvs3jhlcwpk4xk2x57rrjj",
+            "wanted": 3,
+            "revision": 1,
+            "redeemed": false
+          },
+          {
+            "id": 3,
+            "label": "Bookbinding",
+            "owner": "g199mpv5nsx6s84kqfdw4tw3e209zk20qz3fldsf",
+            "wanted": 0,
+            "revision": 2,
+            "redeemed": false
+          }
+        ]
+      },
+      "admissions": [
+        {
+          "seat": 1,
+          "address": "g15v76yukhclyqghs64ylk3yjagajtzwlj4ulrjj",
+          "result": "READY"
+        },
+        {
+          "seat": 1,
+          "address": "g1zkeaj4ehg0swjh6prvs3jhlcwpk4xk2x57rrjj",
+          "result": "WRONG HOLDER"
+        },
+        {
+          "seat": 1,
+          "address": "g199mpv5nsx6s84kqfdw4tw3e209zk20qz3fldsf",
+          "result": "WRONG HOLDER"
+        },
+        {
+          "seat": 2,
+          "address": "g15v76yukhclyqghs64ylk3yjagajtzwlj4ulrjj",
+          "result": "WRONG HOLDER"
+        },
+        {
+          "seat": 2,
+          "address": "g1zkeaj4ehg0swjh6prvs3jhlcwpk4xk2x57rrjj",
+          "result": "READY"
+        },
+        {
+          "seat": 2,
+          "address": "g199mpv5nsx6s84kqfdw4tw3e209zk20qz3fldsf",
+          "result": "WRONG HOLDER"
+        },
+        {
+          "seat": 3,
+          "address": "g15v76yukhclyqghs64ylk3yjagajtzwlj4ulrjj",
+          "result": "WRONG HOLDER"
+        },
+        {
+          "seat": 3,
+          "address": "g1zkeaj4ehg0swjh6prvs3jhlcwpk4xk2x57rrjj",
+          "result": "WRONG HOLDER"
+        },
+        {
+          "seat": 3,
+          "address": "g199mpv5nsx6s84kqfdw4tw3e209zk20qz3fldsf",
+          "result": "READY"
+        }
+      ]
+    },
+    {
+      "key": "reoffered",
+      "height": 23,
+      "hash": "j8HmDnlVusP3CzNY84YDwhsoGx7+iFpCYFk3nUBcx7Q=",
+      "action": "Cy restores consent with a fresh revision.",
+      "board": {
+        "id": 1,
+        "title": "Town Hall",
+        "organizer": "g15v76yukhclyqghs64ylk3yjagajtzwlj4ulrjj",
+        "status": "open",
+        "settlements": 0,
+        "lastRoute": "",
+        "seats": [
+          {
+            "id": 1,
+            "label": "Letterpress",
+            "owner": "g15v76yukhclyqghs64ylk3yjagajtzwlj4ulrjj",
+            "wanted": 2,
+            "revision": 1,
+            "redeemed": false
+          },
+          {
+            "id": 2,
+            "label": "Field Recording",
+            "owner": "g1zkeaj4ehg0swjh6prvs3jhlcwpk4xk2x57rrjj",
+            "wanted": 3,
+            "revision": 1,
+            "redeemed": false
+          },
+          {
+            "id": 3,
+            "label": "Bookbinding",
+            "owner": "g199mpv5nsx6s84kqfdw4tw3e209zk20qz3fldsf",
+            "wanted": 1,
+            "revision": 3,
+            "redeemed": false
+          }
+        ]
+      },
+      "admissions": [
+        {
+          "seat": 1,
+          "address": "g15v76yukhclyqghs64ylk3yjagajtzwlj4ulrjj",
+          "result": "READY"
+        },
+        {
+          "seat": 1,
+          "address": "g1zkeaj4ehg0swjh6prvs3jhlcwpk4xk2x57rrjj",
+          "result": "WRONG HOLDER"
+        },
+        {
+          "seat": 1,
+          "address": "g199mpv5nsx6s84kqfdw4tw3e209zk20qz3fldsf",
+          "result": "WRONG HOLDER"
+        },
+        {
+          "seat": 2,
+          "address": "g15v76yukhclyqghs64ylk3yjagajtzwlj4ulrjj",
+          "result": "WRONG HOLDER"
+        },
+        {
+          "seat": 2,
+          "address": "g1zkeaj4ehg0swjh6prvs3jhlcwpk4xk2x57rrjj",
+          "result": "READY"
+        },
+        {
+          "seat": 2,
+          "address": "g199mpv5nsx6s84kqfdw4tw3e209zk20qz3fldsf",
+          "result": "WRONG HOLDER"
+        },
+        {
+          "seat": 3,
+          "address": "g15v76yukhclyqghs64ylk3yjagajtzwlj4ulrjj",
+          "result": "WRONG HOLDER"
+        },
+        {
+          "seat": 3,
+          "address": "g1zkeaj4ehg0swjh6prvs3jhlcwpk4xk2x57rrjj",
+          "result": "WRONG HOLDER"
+        },
+        {
+          "seat": 3,
+          "address": "g199mpv5nsx6s84kqfdw4tw3e209zk20qz3fldsf",
+          "result": "READY"
+        }
+      ]
+    },
+    {
+      "key": "settled",
+      "height": 27,
+      "hash": "isjGVqSn+emvPqKkX4rPL7LsHP80eNVXLVj5JR0mnhk=",
+      "action": "One transaction moves all three attendees to their requested workshops.",
+      "board": {
+        "id": 1,
+        "title": "Town Hall",
+        "organizer": "g15v76yukhclyqghs64ylk3yjagajtzwlj4ulrjj",
+        "status": "open",
+        "settlements": 1,
+        "lastRoute": "1,2,3",
+        "seats": [
+          {
+            "id": 1,
+            "label": "Letterpress",
+            "owner": "g199mpv5nsx6s84kqfdw4tw3e209zk20qz3fldsf",
+            "wanted": 0,
+            "revision": 2,
+            "redeemed": false
+          },
+          {
+            "id": 2,
+            "label": "Field Recording",
+            "owner": "g15v76yukhclyqghs64ylk3yjagajtzwlj4ulrjj",
+            "wanted": 0,
+            "revision": 2,
+            "redeemed": false
+          },
+          {
+            "id": 3,
+            "label": "Bookbinding",
+            "owner": "g1zkeaj4ehg0swjh6prvs3jhlcwpk4xk2x57rrjj",
+            "wanted": 0,
+            "revision": 4,
+            "redeemed": false
+          }
+        ]
+      },
+      "admissions": [
+        {
+          "seat": 1,
+          "address": "g15v76yukhclyqghs64ylk3yjagajtzwlj4ulrjj",
+          "result": "WRONG HOLDER"
+        },
+        {
+          "seat": 1,
+          "address": "g1zkeaj4ehg0swjh6prvs3jhlcwpk4xk2x57rrjj",
+          "result": "WRONG HOLDER"
+        },
+        {
+          "seat": 1,
+          "address": "g199mpv5nsx6s84kqfdw4tw3e209zk20qz3fldsf",
+          "result": "READY"
+        },
+        {
+          "seat": 2,
+          "address": "g15v76yukhclyqghs64ylk3yjagajtzwlj4ulrjj",
+          "result": "READY"
+        },
+        {
+          "seat": 2,
+          "address": "g1zkeaj4ehg0swjh6prvs3jhlcwpk4xk2x57rrjj",
+          "result": "WRONG HOLDER"
+        },
+        {
+          "seat": 2,
+          "address": "g199mpv5nsx6s84kqfdw4tw3e209zk20qz3fldsf",
+          "result": "WRONG HOLDER"
+        },
+        {
+          "seat": 3,
+          "address": "g15v76yukhclyqghs64ylk3yjagajtzwlj4ulrjj",
+          "result": "WRONG HOLDER"
+        },
+        {
+          "seat": 3,
+          "address": "g1zkeaj4ehg0swjh6prvs3jhlcwpk4xk2x57rrjj",
+          "result": "READY"
+        },
+        {
+          "seat": 3,
+          "address": "g199mpv5nsx6s84kqfdw4tw3e209zk20qz3fldsf",
+          "result": "WRONG HOLDER"
+        }
+      ]
+    },
+    {
+      "key": "redeemed",
+      "height": 29,
+      "hash": "ZOk9kpEl2nEdUyAMIl1t6vI0SRdcUsfA8jd67bAdgPk=",
+      "action": "Cy signs the Letterpress check-in with the door challenge.",
+      "board": {
+        "id": 1,
+        "title": "Town Hall",
+        "organizer": "g15v76yukhclyqghs64ylk3yjagajtzwlj4ulrjj",
+        "status": "open",
+        "settlements": 1,
+        "lastRoute": "1,2,3",
+        "seats": [
+          {
+            "id": 1,
+            "label": "Letterpress",
+            "owner": "g199mpv5nsx6s84kqfdw4tw3e209zk20qz3fldsf",
+            "wanted": 0,
+            "revision": 3,
+            "redeemed": true
+          },
+          {
+            "id": 2,
+            "label": "Field Recording",
+            "owner": "g15v76yukhclyqghs64ylk3yjagajtzwlj4ulrjj",
+            "wanted": 0,
+            "revision": 2,
+            "redeemed": false
+          },
+          {
+            "id": 3,
+            "label": "Bookbinding",
+            "owner": "g1zkeaj4ehg0swjh6prvs3jhlcwpk4xk2x57rrjj",
+            "wanted": 0,
+            "revision": 4,
+            "redeemed": false
+          }
+        ]
+      },
+      "admissions": [
+        {
+          "seat": 1,
+          "address": "g15v76yukhclyqghs64ylk3yjagajtzwlj4ulrjj",
+          "result": "WRONG HOLDER"
+        },
+        {
+          "seat": 1,
+          "address": "g1zkeaj4ehg0swjh6prvs3jhlcwpk4xk2x57rrjj",
+          "result": "WRONG HOLDER"
+        },
+        {
+          "seat": 1,
+          "address": "g199mpv5nsx6s84kqfdw4tw3e209zk20qz3fldsf",
+          "result": "CHECKED IN"
+        },
+        {
+          "seat": 2,
+          "address": "g15v76yukhclyqghs64ylk3yjagajtzwlj4ulrjj",
+          "result": "READY"
+        },
+        {
+          "seat": 2,
+          "address": "g1zkeaj4ehg0swjh6prvs3jhlcwpk4xk2x57rrjj",
+          "result": "WRONG HOLDER"
+        },
+        {
+          "seat": 2,
+          "address": "g199mpv5nsx6s84kqfdw4tw3e209zk20qz3fldsf",
+          "result": "WRONG HOLDER"
+        },
+        {
+          "seat": 3,
+          "address": "g15v76yukhclyqghs64ylk3yjagajtzwlj4ulrjj",
+          "result": "WRONG HOLDER"
+        },
+        {
+          "seat": 3,
+          "address": "g1zkeaj4ehg0swjh6prvs3jhlcwpk4xk2x57rrjj",
+          "result": "READY"
+        },
+        {
+          "seat": 3,
+          "address": "g199mpv5nsx6s84kqfdw4tw3e209zk20qz3fldsf",
+          "result": "WRONG HOLDER"
+        }
+      ],
+      "doorChallenge": {
+        "reference": "0123456789abcdef0123456789abcdef",
+        "match": true,
+        "wrongMatch": false
+      }
+    }
+  ]
+}

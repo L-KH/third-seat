@@ -2,6 +2,7 @@
 
 from itertools import product
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -12,7 +13,7 @@ EXCHANGED = ["Cy", "Ada", "Bo"]
 
 
 def displayed_holders(page):
-    return page.locator(".ticket .stub dl > div:first-child dd").all_text_contents()
+    return page.locator(".ticket .holder").all_text_contents()
 
 
 def check_rehearsal(browser, width, height):
@@ -26,7 +27,10 @@ def check_rehearsal(browser, width, height):
     page.on("pageerror", lambda error: errors.append(str(error)))
     try:
         page.goto(REHEARSAL)
-        expect(page.locator("#progress-count")).to_have_text("2/3")
+        expect(page.locator("#progress-count")).to_have_text("2/3 approved")
+        expect(page.locator("#public-entry")).to_be_visible()
+        expect(page.locator("#public-entry")).to_have_attribute("href", "live.html?board=1#public-proof")
+        expect(page.locator("#public-jump")).to_be_hidden()
         assert displayed_holders(page) == ORIGINAL
         assert page.locator(".workshop-art").evaluate_all(
             "images => images.every(image => image.complete && image.naturalWidth > 0)"
@@ -36,6 +40,9 @@ def check_rehearsal(browser, width, height):
         expect(page.locator(".skip-link")).to_be_focused()
         page.keyboard.press("Enter")
         page.keyboard.press("Tab")
+        expect(page.locator("#guide")).to_be_focused()
+        expect(page.locator("#guide")).to_have_text("Approve as Cy")
+        page.keyboard.press("Enter")
         expect(page.locator("#settle")).to_be_focused()
 
         for approvals in product((False, True), repeat=3):
@@ -53,7 +60,18 @@ def check_rehearsal(browser, width, height):
                 expect(page.locator("#check-in")).to_be_disabled()
 
         assert displayed_holders(page) == EXCHANGED
-        expect(page.locator("#settle")).to_be_disabled()
+        expect(page.locator("#settle")).to_be_hidden()
+        expect(page.locator("#door-jump")).to_be_focused()
+        expect(page.locator("#public-jump")).to_be_visible()
+        expect(page.locator("#public-jump")).to_have_attribute("href", "live.html?board=1#public-proof")
+        expect(page.locator("#public-entry")).to_be_hidden()
+        page.locator("#map-before").click()
+        assert page.locator(".map-name").all_text_contents() == ORIGINAL
+        page.locator("#map-after").click()
+        assert page.locator(".map-name").all_text_contents() == EXCHANGED
+        proof = urlsplit(page.locator("#proof-jump").get_attribute("href"))
+        assert proof.path == "live.html"
+        assert parse_qs(proof.query) == {"mode": ["recorded"], "board": ["1"], "stage": ["settled"]}
         for index, holder in enumerate(EXCHANGED):
             row = page.locator("#receipt tbody tr").nth(index)
             expect(row.locator("td").last).to_have_text(holder)
@@ -70,6 +88,21 @@ def check_rehearsal(browser, width, height):
         page.locator("#reset").click()
         assert displayed_holders(page) == ORIGINAL
         expect(page.locator("#door-result")).to_have_text("")
+        page.locator("#destination-2").select_option("0")
+        expect(page.locator("#consent-2")).to_have_attribute("aria-pressed", "false")
+        page.locator("#settle").click()
+        expect(page.locator("#receipt")).to_be_hidden()
+        page.locator("#consent-2").click()
+        page.locator("#settle").click()
+        assert displayed_holders(page) == ["Bo", "Ada", "Cy"]
+        expect(page.locator("#ticket-3 .ticket-result")).to_have_text("Seat retained")
+
+        page.locator("#reset").click()
+        for seat in (1, 2, 3):
+            page.locator(f"#destination-{seat}").select_option("-1")
+        expect(page.locator("#progress-count")).to_have_text("No closed loop")
+        expect(page.locator("#settle")).to_be_hidden()
+        assert displayed_holders(page) == ORIGINAL
         assert not errors, errors
     finally:
         context.close()

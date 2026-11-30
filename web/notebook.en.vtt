@@ -1,0 +1,68 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.900
+Direct ticket trades fail when nobody has
+exactly what the other person wants.
+
+00:00:04.900 --> 00:00:09.000
+Third Seat solves this gridlock
+using an atomic ring exchange.
+
+00:00:09.000 --> 00:00:10.500
+Take three attendees.
+
+00:00:10.500 --> 00:00:15.500
+Ada holds Letterpress, Bo holds Field Recording,
+and Cy holds Bookbinding.
+
+00:00:15.500 --> 00:00:20.500
+Ada wants Recording, Bo wants Bookbinding,
+and Cy wants Letterpress.
+
+00:00:20.500 --> 00:00:22.500
+Direct swaps are impossible.
+
+00:00:22.500 --> 00:00:27.300
+They each sign an offer, but if Cy
+withdraws his proposal, nothing moves.
+
+00:00:27.300 --> 00:00:32.300
+Everyone keeps their original seat, and
+Cy’s earlier offer instantly expires.
+
+00:00:32.300 --> 00:00:38.300
+Once three fresh approvals form a complete
+circle, the Gno exchange realm verifies them.
+
+00:00:38.300 --> 00:00:40.300
+It executes one atomic rotation.
+
+00:00:40.300 --> 00:00:46.300
+In a single transaction, Ada gets Recording,
+Bo gets Bookbinding, and Cy gets Letterpress.
+
+00:00:46.300 --> 00:00:51.300
+At the venue, a separate door application
+reads this exchange realm directly.
+
+00:00:51.300 --> 00:00:58.300
+Cy successfully checks in once with Letterpress,
+while Ada’s old credential is automatically refused.
+
+00:00:58.300 --> 00:01:02.800
+This demonstration ran a three-wallet proof
+locally using the Onyx runtime.
+
+00:01:02.800 --> 00:01:08.300
+But that exact three-way swap is fully functional
+right now in a public browser rehearsal,
+
+00:01:08.300 --> 00:01:10.300
+without even needing a wallet.
+
+00:01:10.300 --> 00:01:14.300
+So you can break the gridlock and test
+the atomic ring exchange for yourself
+
+00:01:14.300 --> 00:01:20.300
+at l-kh.github.io/third-seat/.

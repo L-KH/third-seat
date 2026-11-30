@@ -26,9 +26,14 @@
     return base.Data ?? base.data;
   }
   function parseValue(raw) {
-    const m = raw.trim().match(/^\(([\s\S]+) (string|u?int(?:8|16|32|64)?)\)$/);
+    const m = raw.trim().match(/^\(([\s\S]+) (string|bool|u?int(?:8|16|32|64)?)\)$/);
     if (!m) fail("Unexpected Gno return type.");
     if (m[2] === "string") return JSON.parse(m[1]);
+    if (m[2] === "bool") {
+      if (m[1] === "true") return true;
+      if (m[1] === "false") return false;
+      fail("Invalid chain boolean.");
+    }
     if (!/^\d+$/.test(m[1]) || !Number.isSafeInteger(Number(m[1]))) fail("Invalid chain integer.");
     return Number(m[1]);
   }
@@ -104,6 +109,95 @@
     });
     return b;
   }
+  function deskLink(base, { board, view = "board", recorded = false, stage, seat, address } = {}) {
+    const url = new URL(base);
+    url.search = "";
+    url.hash = "";
+    if (recorded) url.searchParams.set("mode", "recorded");
+    if (positive(board)) url.searchParams.set("board", board);
+    if (["organizer", "door"].includes(view)) url.searchParams.set("view", view);
+    if (recorded && stage) url.searchParams.set("stage", stage);
+    if (view === "door" && positive(seat)) {
+      url.searchParams.set("seat", seat);
+      if (addressPattern.test(address)) url.searchParams.set("address", address);
+    }
+    return url.href;
+  }
+  function admissionExpression(board, seat, address) {
+    if (!positive(board) || !positive(seat) || !addressPattern.test(address))
+      fail("Invalid credential.");
+    return "Admission(" + board + "," + seat + ",address(" + JSON.stringify(address) + "))";
+  }
+  function readCommand(network, path, expr) {
+    // These values originate from our deployment config and typed query builders.
+    // Single quotes preserve the address literal in both Bash and PowerShell.
+    return "gnokey query -remote '" + network.rpcUrl + "' -data '" + path + "." + expr + "' vm/qeval";
+  }
+  const stageKeys = ["issued", "consented", "withdrawn", "reoffered", "settled", "redeemed"];
+  function selectRecorded(feed, id, key) {
+    if (
+      feed?.schemaVersion !== 1 ||
+      feed.network?.kind !== "local" ||
+      feed.boardId !== id ||
+      !Array.isArray(feed.stages) ||
+      !stageKeys.includes(key)
+    )
+      fail("Recorded board or stage unavailable.");
+    const stage = feed.stages.find((s) => s.key === key);
+    if (!stage || !positive(stage.height) || !Array.isArray(stage.admissions) || !stage.hash)
+      fail("The recorded stage is incomplete.");
+    hashForRPC(stage.hash);
+    return { stage, board: parseSnapshot(JSON.stringify(stage.board), id) };
+  }
+  function recordedAdmission(stage, seat, address) {
+    return (
+      stage.admissions.find((read) => read.seat === seat && read.address === address)?.result ??
+      "UNRECORDED"
+    );
+  }
+  function publishedRun(net, board, proof) {
+    if (
+      !net ||
+      !board ||
+      !proof ||
+      net.chainId !== "onyx-1" ||
+      proof.network?.chainId !== net.chainId ||
+      proof.registry !== net.realmPath ||
+      proof.door !== net.doorPath ||
+      net.realmPath.split("/")[2] !== board.organizer ||
+      !Array.isArray(proof.transactions)
+    )
+      return null;
+    const actors = proof.actors;
+    if (!actors || !["Ada", "Bo", "Cy"].every((n) => addressPattern.test(actors[n]))) return null;
+    const settle = proof.transactions.find((t) => /^Settle 1 /.test(t.action));
+    const redeem = proof.transactions.find((t) => /^RedeemAt 1 1 /.test(t.action));
+    if (!settle || !redeem || !positive(settle.height) || !positive(redeem.height)) return null;
+    try {
+      hashForRPC(settle.hash);
+      hashForRPC(redeem.hash);
+    } catch {
+      return null;
+    }
+    return { actors, settle, redeem };
+  }
+  function receiptUrl(net, hash) {
+    const url = new URL("tx", net.rpcUrl.replace(/\/?$/, "/"));
+    url.searchParams.set("hash", JSON.stringify(hashForRPC(hash)));
+    return url.href;
+  }
+  function ugnotBalance(account) {
+    if (Array.isArray(account.coins)) {
+      const coin = account.coins.find((c) => c.denom === "ugnot");
+      return coin && /^\d+$/.test(String(coin.amount)) ? String(coin.amount) : coin ? null : "0";
+    }
+    if (typeof account.coins === "string") {
+      const match = account.coins.match(/(?:^|,\s*)(\d+)ugnot(?:,|$)/);
+      if (match) return match[1];
+      if (account.coins === "" || /^\d+[\w/-]+(,\s*\d+[\w/-]+)*$/.test(account.coins)) return "0";
+    }
+    return account.status === "IN_ACTIVE" ? "0" : null;
+  }
   function walletData(response) {
     if (response?.status !== "success") fail(response?.message || "Adena did not approve the request.");
     return response.data;
@@ -113,21 +207,24 @@
     const account = walletData(await adena.GetAccount());
     if (account?.chainId !== net.chainId) fail("Switch Adena to " + net.chainId + " and reconnect.");
     if (!addressPattern.test(account.address)) fail("Adena returned an invalid address.");
-    return account.address;
+    return account;
   }
   async function submitCall(adena, net, expected, func, args, fetcher) {
+    return submitCalls(adena, net, expected, [{ func, args }], fetcher);
+  }
+  async function submitCalls(adena, net, expected, calls, fetcher) {
     if (!expected) fail("Connect your wallet first.");
     await verifyNetwork(net, fetcher);
-    const caller = await walletAccount(adena, net);
+    const account = await walletAccount(adena, net);
+    const caller = account.address;
     if (caller !== expected) fail("The active account changed. Reconnect before signing.");
+    if (ugnotBalance(account) === "0") fail("Fund this address with testnet ugnot before signing.");
     const receipt = walletData(
       await adena.DoContract({
-        messages: [
-          {
-            type: "/vm.m_call",
-            value: { caller, send: "", pkg_path: net.realmPath, func, args: args.map(String) },
-          },
-        ],
+        messages: calls.map(({ func, args }) => ({
+          type: "/vm.m_call",
+          value: { caller, send: "", pkg_path: net.realmPath, func, args: args.map(String) },
+        })),
         networkInfo: { chainId: net.chainId, rpcUrl: net.rpcUrl },
       }),
     );
@@ -177,29 +274,125 @@
       parseSnapshot,
       findRings,
       submitCall,
+      submitCalls,
       confirmTransaction,
       hashForRPC,
+      deskLink,
+      admissionExpression,
+      readCommand,
+      selectRecorded,
+      recordedAdmission,
+      ugnotBalance,
+      publishedRun,
+      receiptUrl,
     };
   if (typeof document === "undefined") return;
+  window.ThirdSeatClient = {
+    evaluate,
+    parseSnapshot,
+    verifyNetwork,
+    walletAccount,
+    submitCall,
+    confirmTransaction,
+    hashForRPC,
+  };
+  if (document.body?.dataset.page === "gate" || !document.getElementById("notice")) return;
   const el = (id) => document.getElementById(id);
   const net = window.THIRD_SEAT_NETWORK;
   function notice(message, type = "") {
+    el("notice").hidden = false;
     el("notice").textContent = message;
     el("notice").dataset.type = type;
   }
-  if (!net) {
+  const params = new URL(location.href).searchParams;
+  const recorded = params.get("mode") === "recorded";
+  const role = ["organizer", "door"].includes(params.get("view")) ? params.get("view") : "board";
+  const requestedStage = params.get("stage") || "settled";
+  if (!net && !recorded) {
     el("pending").hidden = false;
-    notice("This copy has no configured deployment.");
+    el("preview-link").href = deskLink(location.href, {
+      board: 1,
+      view: role,
+      stage: "settled",
+      recorded: true,
+    });
+    notice("Public Onyx deployment is pending. The recorded desk below works without a wallet.");
     return;
   }
   const short = (value) => value.slice(0, 9) + "…" + value.slice(-5);
   const selected = new URL(location.href).searchParams.get("board");
-  let currentId = positive(selected) ? Number(selected) : null;
+  let currentId = positive(selected)
+    ? Number(selected)
+    : !recorded && selected === null && positive(net?.featuredBoard)
+      ? Number(net.featuredBoard)
+      : null;
   let board = null,
     account = "",
     busy = false,
     ready = false,
     doorRequest = 0;
+  let balance = null,
+    feed = null,
+    stage = null,
+    rosterEditor = null;
+  let proofIndex;
+  let scrollToProof = location.hash === "#public-proof";
+  let credential = { seat: params.get("seat"), address: params.get("address") };
+  const roleTitles = {
+    board: [
+      "Attendee board.",
+      "Find your workshop, approve the exact seat you want, and settle a complete ring.",
+    ],
+    organizer: [
+      "Organizer desk.",
+      "Create a workshop board, assign the first seats, then send each group the right link.",
+    ],
+    door: [
+      "Door register.",
+      "Check the workshop and wallet against the separate admission realm. Venue staff can use this view without a wallet.",
+    ],
+  };
+  el("headline").textContent = roleTitles[role][0];
+  el("lede").textContent = roleTitles[role][1];
+  if (recorded)
+    el("lede").textContent = {
+      board: "See who held each workshop seat at six points in one signed exchange.",
+      organizer: "Follow the event roster from its first allocations to the venue handoff.",
+      door: "Inspect the admission decisions returned by the independent door realm.",
+    }[role];
+  el("context").textContent = recorded
+    ? "Evidence / Recorded local chain"
+    : net.chainId + " / Event desk";
+  document.title = roleTitles[role][0].replace(/\.$/, "") + " · Third Seat";
+  function link(view, extra = {}) {
+    return deskLink(location.href, {
+      board: board?.id ?? currentId,
+      view,
+      recorded,
+      stage: stage?.key ?? requestedStage,
+      ...extra,
+    });
+  }
+  function setRoles() {
+    for (const view of ["board", "organizer", "door"]) {
+      const item = el("role-" + view);
+      item.href = link(view);
+      if (view === role) item.setAttribute("aria-current", "page");
+    }
+  }
+  async function copy(text) {
+    if (text.startsWith("file:")) {
+      el("copy-status").textContent =
+        "This link belongs to a file on this computer. Open the hosted desk to copy a shareable link.";
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      el("copy-status").textContent = "Copied to clipboard.";
+    } catch {
+      el("copy-status").textContent = "Select and copy: " + text;
+    }
+  }
   function textNode(tag, value, cls) {
     const node = document.createElement(tag);
     node.textContent = value;
@@ -213,7 +406,7 @@
     return board?.seats.find((s) => s.owner === account);
   }
   function controls() {
-    const enabled = !busy && ready,
+    const enabled = !recorded && !busy && ready && balance !== "0",
       mine = mySeat(),
       admin = account && account === board?.organizer;
     el("connect").disabled = busy || !ready;
@@ -225,7 +418,7 @@
     el("open-board").disabled = !enabled || !board || board.seats.length < 2;
     el("close-board").disabled = !enabled;
     el("add").querySelector("button").disabled = !enabled || !board || board.seats.length >= 32;
-    el("holder-panel").hidden = !mine || board.status === "draft";
+    el("holder-panel").hidden = recorded || role !== "board" || !mine || board.status === "draft";
     el("withdraw").disabled = !enabled || !mine?.wanted || board?.status !== "open" || mine.redeemed;
     el("redeem").disabled = !enabled || !mine || mine.redeemed;
     el("offer").querySelector("button").disabled =
@@ -234,29 +427,118 @@
     el("rings")
       .querySelectorAll("button")
       .forEach((b) => (b.disabled = !enabled || !account));
+    rosterEditor?.setContext({ board, account, ready: ready && balance !== "0", busy, recorded });
+  }
+  function organizerView() {
+    el("organizer").hidden = role !== "organizer";
+    if (role !== "organizer") return;
+    const mine = account && account === board?.organizer;
+    const draft = board?.status === "draft";
+    el("create-box").hidden = recorded;
+    el("create-box").open = !mine;
+    el("create-label").textContent = mine ? "Start another board" : "New board";
+    el("organizer-guide").hidden = !recorded;
+    el("organizer-title").textContent = recorded
+      ? "Follow the handoff."
+      : mine && draft
+        ? "Prepare your roster."
+        : mine
+          ? "Your board is " + board.status + "."
+          : "Start a workshop board.";
+    el("organizer-next").textContent = recorded
+      ? "Inspect the recorded roster and each signed step. Share the attendee board and the separate door register below."
+      : mine && draft
+        ? "Paste the workshop names and wallet addresses. Review the allocations before you sign."
+        : mine
+          ? "Send attendees their board and venue staff the door link. Each link opens the current roster."
+          : account
+            ? "Name your event. Once your first transaction confirms, allocate seats to attendee wallets."
+            : "Connect the wallet that will manage the event. You can prepare a roster before connecting.";
+    el("roster-count").textContent = (board?.seats.length || 0) + " of 32 seats allocated";
+    if (recorded && stage) {
+      const next = stageKeys[(stageKeys.indexOf(stage.key) + 1) % stageKeys.length];
+      el("next-stage").href = link(role, { stage: next });
+      el("next-stage").textContent = "Inspect " + next + " roster →";
+    }
+  }
+  function walletView() {
+    el("wallet").hidden = recorded || role === "door";
+    el("setup").hidden = recorded || role === "door" || (!!account && balance !== "0");
+    if (recorded || role === "door") return;
+    el("copy-wallet").hidden = !account;
+    el("copy-balance").hidden = !account;
+    el("setup-title").textContent =
+      balance === "0" && account
+        ? "Fund your testnet wallet."
+        : role === "organizer"
+          ? "Connect your organizer wallet."
+          : "Connect to sign for your seat.";
+    el("funding").textContent =
+      balance === "0" && account
+        ? "This address has zero testnet ugnot. Copy your address, request tokens from the Onyx faucet, then reconnect to update your balance."
+        : "In Adena, select " +
+          net.chainId +
+          ". A funded wallet can sign transactions. New Onyx wallets can request free test tokens from the faucet.";
+    el("faucet").hidden = net.chainId !== "onyx-1";
   }
   function render() {
     el("account").textContent = account ? short(account) : "Wallet disconnected";
     el("account").title = account;
     el("connect").textContent = account ? "Reconnect wallet" : "Connect Adena";
     el("board").hidden = !board;
-    el("door").hidden = !board?.seats.length;
+    setRoles();
+    organizerView();
+    walletView();
+    el("door").hidden = role !== "door" || !board?.seats.length;
+    el("seats").hidden = role === "door";
+    el("sharing").hidden = role === "door";
+    el("native").hidden = recorded;
+    el("rings").hidden = role !== "board";
     el("seats").replaceChildren();
     el("rings").replaceChildren();
+    el("public-proof").hidden = true;
+    el("proof-links").replaceChildren();
     el("door-result").textContent = "";
     doorRequest++;
     const expr = board ? "Snapshot(" + board.id + ")" : "BoardCount()";
-    el("cli").textContent =
-      'gnokey query vm/qeval -remote "' + net.rpcUrl + '" -data "' + net.realmPath + "." + expr + '"';
+    if (!recorded) el("cli").textContent = readCommand(net, net.realmPath, expr);
     if (board) {
+      const known = recorded ? null : publishedRun(net, board, proofIndex);
+      const actors = feed?.actors || (known && board.id === 1 ? known.actors : null);
+      if (known && role === "board") {
+        function proofLink(text, href) {
+          const a = textNode("a", text);
+          a.href = href;
+          if (new URL(href).origin !== location.origin) {
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+          }
+          el("proof-links").append(a);
+        }
+        el("public-proof").hidden = false;
+        if (board.id === 1) {
+          proofLink("Settlement · block " + known.settle.height, receiptUrl(net, known.settle.hash));
+          proofLink(
+            "Holder check-in · block " + known.redeem.height,
+            receiptUrl(net, known.redeem.hash),
+          );
+          proofLink("Verify Cy at the door →", link("door", { seat: 1, address: known.actors.Cy }));
+          if (scrollToProof) {
+            scrollToProof = false;
+            requestAnimationFrame(() => el("public-proof").scrollIntoView({block:"center"}));
+          }
+        } else proofLink("Open board 1 and inspect the signed receipts →", link("board", { board: 1 }));
+      }
       el("board-id").value = board.id;
       el("board-tag").textContent = "Board " + board.id + " / " + board.status;
       el("board-title").textContent = board.title;
+      el("staff-link").href = link("door");
+      el("holder-link").href = link("board");
       el("board-meta").textContent =
         board.seats.length +
         " seats · " +
         board.settlements +
-        " settled rings · Organizer " +
+        (board.settlements === 1 ? " settled ring · Organizer " : " settled rings · Organizer ") +
         short(board.organizer) +
         (board.lastRoute ? " · Last route " + board.lastRoute.split(",").join(" → ") : "");
       for (const s of board.seats) {
@@ -265,8 +547,29 @@
           textNode("span", "SEAT " + String(s.id).padStart(2, "0"), "eyebrow"),
           textNode("h3", s.label),
         );
-        const owner = textNode("span", short(s.owner) + (s.owner === account ? " · You" : ""), "addr");
+        const alias = actors
+          ? Object.entries(actors).find(([, address]) => address === s.owner)?.[0]
+          : null;
+        const owner = textNode(
+          "span",
+          (alias ? alias + " · " : "") + short(s.owner) + (s.owner === account ? " · You" : ""),
+          "addr",
+        );
         owner.title = s.owner;
+        if (recorded) {
+          const print = {
+            Letterpress: "letterpress",
+            "Field Recording": "field-recording",
+            Bookbinding: "bookbinding",
+          }[s.label];
+          if (print) {
+            const image = document.createElement("img");
+            image.src = "assets/" + print + ".png";
+            image.alt = "";
+            image.className = "ticket-print";
+            card.prepend(image);
+          }
+        }
         card.append(
           owner,
           textNode(
@@ -278,9 +581,16 @@
                 : "Holding this seat",
           ),
         );
+        const ticketLink = textNode("a", "Open ticket at door →", "ticket-link");
+        ticketLink.href = link("door", { seat: s.id, address: s.owner });
+        card.append(ticketLink);
         el("seats").append(card);
       }
       options(el("door-seat"), board.seats);
+      if (positive(credential.seat) && board.seats.some((s) => s.id === Number(credential.seat)))
+        el("door-seat").value = credential.seat;
+      if (addressPattern.test(credential.address)) el("door-address").value = credential.address;
+      updateDoorLink();
       const mine = mySeat();
       if (mine) {
         el("my-seat").textContent =
@@ -291,12 +601,25 @@
         );
         if (mine.wanted) el("want").value = mine.wanted;
       }
-      if (board.status === "open") {
+      if (board.status === "open" && role === "board") {
         const rings = findRings(board.seats);
         el("rings").append(textNode("h3", "Exchange rings"));
         if (!rings.length)
           el("rings").append(textNode("p", "No complete ring of approvals yet.", "minor"));
         for (const ring of rings) {
+          if (recorded) {
+            el("rings").append(
+              textNode(
+                "p",
+                "Recorded approvals · " +
+                  ring.route
+                    .concat(ring.route[0])
+                    .map((i) => "#" + i)
+                    .join(" → "),
+              ),
+            );
+            continue;
+          }
           const settle = textNode(
             "button",
             "Settle " +
@@ -329,9 +652,18 @@
         const id = requested || count;
         next = parseSnapshot(await evaluate(net, net.realmPath, "Snapshot(" + id + ")"), id);
       }
+      if (proofIndex === undefined && net.chainId === "onyx-1" && location.protocol !== "file:") {
+        try {
+          const res = await fetch("evidence/onyx.json", { signal: AbortSignal.timeout(4000) });
+          proofIndex = res.ok ? await res.json() : null;
+        } catch {
+          proofIndex = null;
+        }
+      }
       currentId = next?.id ?? null;
       board = next;
       ready = true;
+      el("live-recovery").hidden = true;
       el("total").textContent = count + (count === 1 ? " board" : " boards") + " on chain";
       const url = new URL(location.href);
       if (currentId) url.searchParams.set("board", currentId);
@@ -339,6 +671,7 @@
       if (location.protocol !== "file:") history.replaceState(null, "", url);
       render();
     } catch (error) {
+      el("live-recovery").hidden = false;
       board = null;
       currentId = null;
       el("total").textContent = "";
@@ -359,13 +692,12 @@
       controls();
     }
   }
-  function sign(func, args) {
+  function sign(func, args, submit) {
+    if (recorded) return;
     return guarded(async () => {
       notice("Review " + func + " in Adena.");
-      const hash = await submitCall(window.adena, net, account, func, args);
-      const inspection = new URL("tx", net.rpcUrl.replace(/\/?$/, "/"));
-      inspection.searchParams.set("hash", JSON.stringify(hashForRPC(hash)));
-      el("receipt-url").href = inspection.href;
+      const hash = submit ? await submit() : await submitCall(window.adena, net, account, func, args);
+      el("receipt-url").href = receiptUrl(net, hash);
       el("receipt").hidden = false;
       notice("Awaiting confirmation · " + hash);
       let receipt;
@@ -377,7 +709,7 @@
       const confirmed = func + " confirmed in block " + receipt.height + " · " + hash;
       let target = currentId;
       if (func === "CreateBoard") {
-        const m = receipt.raw.match(/^\((\d+) uint64\)/);
+        const m = receipt.raw.match(/\((\d+) uint64\)/);
         target = m && positive(m[1]) ? Number(m[1]) : null;
       }
       try {
@@ -385,16 +717,63 @@
       } catch (error) {
         fail(confirmed + ". Refresh failed. " + error.message);
       }
+      if (func === "CreateBoard" && target === null) {
+        const last = board?.id;
+        board = null;
+        currentId = null;
+        render();
+        el("board-id").value = "";
+        notice(
+          confirmed +
+            ". The RPC did not return the new board number. Inspect the transaction or native realm, then load that board. Latest board number: " +
+            (last ?? "unknown") +
+            ".",
+        );
+        return;
+      }
+      if (func === "AddSeat") {
+        el("add").reset();
+        el("add").elements.label.focus();
+      }
       notice(confirmed, "ok");
     });
   }
   el("online").hidden = false;
-  el("chain").textContent = net.chainId;
-  el("realm-url").href = net.realmUrl;
-  el("door-url").href = net.doorUrl;
+  el("live-tools").hidden = recorded;
+  el("record-panel").hidden = !recorded;
+  document.body.dataset.role = role;
+  if (!recorded) {
+    el("chain").textContent = net.chainId;
+    el("realm-url").href = net.realmUrl;
+    el("door-url").href = net.doorUrl;
+  }
+  if (role === "organizer" && window.ThirdSeatRoster) {
+    rosterEditor = window.ThirdSeatRoster.mount(el("bulk-roster"), {
+      onPublish: ({ text, boardId, organizer }) =>
+        sign("Publish roster", [], () =>
+          window.ThirdSeatRoster.publish({
+            text,
+            boardId,
+            organizer,
+            loadBoard: async (id) =>
+              parseSnapshot(await evaluate(net, net.realmPath, "Snapshot(" + id + ")"), id),
+            sendCalls: (calls) => submitCalls(window.adena, net, organizer, calls),
+          }),
+        ),
+    });
+  }
+  el("share-board").addEventListener("click", () => copy(link("board")));
+  el("share-door").addEventListener("click", () => copy(link("door")));
+  el("copy-cli").addEventListener("click", () => copy(el("cli").textContent));
+  el("copy-wallet").addEventListener("click", () => copy(account));
+  el("copy-balance").addEventListener("click", () => {
+    if (addressPattern.test(account))
+      copy("gnokey query -remote '" + net.rpcUrl + "' 'bank/balances/" + account + "'");
+  });
   el("connect").addEventListener("click", () =>
     guarded(async () => {
       account = "";
+      balance = null;
       render();
       const adena = window.adena;
       if (!adena)
@@ -402,7 +781,9 @@
       const result = await adena.AddEstablish("Third Seat");
       if (result?.status !== "success" && result?.type !== "ALREADY_CONNECTED")
         fail(result?.message || "Wallet connection declined.");
-      account = await walletAccount(adena, net);
+      const info = await walletAccount(adena, net);
+      account = info.address;
+      balance = ugnotBalance(info);
       el("door-address").value = account;
       render();
       notice("Connected to " + net.chainId + " with " + short(account) + ".", "ok");
@@ -422,7 +803,17 @@
   el("lookup").addEventListener("submit", (e) => {
     e.preventDefault();
     const id = el("board-id").value;
-    if (positive(id)) reload(Number(id));
+    if (positive(id)) {
+      if (Number(id) !== currentId) {
+        credential = {};
+        el("door-address").value = "";
+        const url = new URL(location.href);
+        url.searchParams.delete("seat");
+        url.searchParams.delete("address");
+        if (location.protocol !== "file:") history.replaceState(null, "", url);
+      }
+      reload(Number(id));
+    }
   });
   function onForm(id, work) {
     el(id).addEventListener("submit", (e) => {
@@ -454,6 +845,27 @@
   function clearDoor() {
     doorRequest++;
     el("door-result").textContent = "";
+    credential = { seat: el("door-seat").value, address: el("door-address").value.trim() };
+    updateDoorLink();
+  }
+  function updateDoorLink() {
+    if (!board) return;
+    const gate = new URL("gate.html", location.href);
+    gate.searchParams.set("board", board.id);
+    gate.searchParams.set("seat", el("door-seat").value || "1");
+    if (recorded) gate.searchParams.set("mode", "recorded");
+    el("gate-link").href = gate.href;
+    if (
+      !recorded &&
+      role === "door" &&
+      positive(el("door-seat").value) &&
+      addressPattern.test(el("door-address").value.trim())
+    )
+      el("cli").textContent = readCommand(
+        net,
+        net.doorPath,
+        admissionExpression(board.id, el("door-seat").value, el("door-address").value.trim()),
+      );
   }
   el("door-address").addEventListener("input", clearDoor);
   el("door-seat").addEventListener("change", clearDoor);
@@ -464,11 +876,9 @@
     const req = ++doorRequest;
     guarded(async () => {
       el("door-result").textContent = "";
-      const result = await evaluate(
-        net,
-        net.doorPath,
-        "Admission(" + board.id + "," + seat + "," + JSON.stringify(address) + ")",
-      );
+      const result = recorded
+        ? recordedAdmission(stage, seat, address)
+        : await evaluate(net, net.doorPath, admissionExpression(board.id, seat, address));
       if (req !== doorRequest) return;
       const guidance = {
         READY:
@@ -477,16 +887,94 @@
         "WRONG HOLDER": "This address does not own the seat.",
         DRAFT: "The organizer has not opened this board.",
         "UNKNOWN SEAT": "This board has no matching seat.",
+        UNRECORDED: "This address and seat were not queried at this moment in the local run.",
+      };
+      const recordedText = {
+        READY: "The independent realm reported an unused seat for this address.",
+        "CHECKED IN": "The independent realm reported that this seat had already been spent.",
+        "WRONG HOLDER": "The independent realm rejected this address for the selected seat.",
+        DRAFT: "The recorded board had not yet opened.",
+        "UNKNOWN SEAT": "The realm reported no matching seat.",
+        UNRECORDED: guidance.UNRECORDED,
       };
       el("door-result").textContent =
+        (recorded ? "Recorded after block " + stage.height + " · " : "") +
         "Seat #" +
         seat +
         " · " +
         result +
         " — " +
-        (guidance[result] || "Unrecognized door response. Check the native realm.");
+        ((recorded ? recordedText : guidance)[result] ||
+          "Unrecognized door response. Check the native realm.");
     });
   });
+  async function showRecording(key) {
+    if (!feed) {
+      if (location.protocol === "file:") {
+        el("record-recovery").hidden = false;
+        fail("Open the local-run.json recording below, or serve the web folder over HTTP.");
+      }
+      const res = await fetch("evidence/local-run.json", { cache: "no-store" });
+      if (!res.ok) fail("The signed recording could not be loaded. Open the rehearsal or retry.");
+      feed = await res.json();
+    }
+    const chosen = selectRecorded(feed, currentId || feed.boardId, key);
+    stage = chosen.stage;
+    board = chosen.board;
+    currentId = board.id;
+    ready = true;
+    el("record-recovery").hidden = true;
+    el("stage").replaceChildren(
+      ...feed.stages.map(
+        (s) => new Option(s.key[0].toUpperCase() + s.key.slice(1) + " · block " + s.height, s.key),
+      ),
+    );
+    el("stage").value = key;
+    el("record-meta").textContent =
+      stage.action + " · block " + stage.height + " · " + feed.network.chainId;
+    el("record-hash").textContent = stage.hash;
+    el("sample-actors").hidden = false;
+    el("sample-actors").replaceChildren(textNode("span", "Recorded wallets"));
+    for (const [name, address] of Object.entries(feed.actors)) {
+      const b = textNode("button", name, "quiet");
+      b.type = "button";
+      b.addEventListener("click", () => {
+        el("door-address").value = address;
+        clearDoor();
+      });
+      el("sample-actors").append(b);
+    }
+    el("door-instructions").textContent =
+      "Select a workshop and recorded wallet to inspect the independent realm’s reply at this moment.";
+    el("check-btn").textContent = "Inspect recorded result";
+    render();
+    if (location.protocol !== "file:")
+      history.replaceState(null, "", link(role, { seat: credential.seat, address: credential.address }));
+    el("notice").hidden = true;
+  }
+  el("stage").addEventListener("change", () => guarded(() => showRecording(el("stage").value)));
+  el("record-file").addEventListener("change", () =>
+    guarded(async () => {
+      const selectedFile = el("record-file").files[0];
+      if (!selectedFile) return;
+      if (selectedFile.size > 2 * 1024 * 1024)
+        fail("Choose the recorded local-run.json file from this project.");
+      feed = JSON.parse(await selectedFile.text());
+      await showRecording(requestedStage);
+    }),
+  );
   render();
-  reload(currentId);
+  if (selected !== null && !positive(selected)) {
+    notice("This link has an invalid board number. Choose a positive board number.", "error");
+    if (recorded) el("record-recovery").hidden = false;
+  } else if (recorded)
+    guarded(async () => {
+      try {
+        await showRecording(requestedStage);
+      } catch (error) {
+        el("record-recovery").hidden = false;
+        throw error;
+      }
+    });
+  else reload(currentId);
 })();
