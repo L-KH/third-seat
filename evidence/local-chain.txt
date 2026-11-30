@@ -1,0 +1,33 @@
+gno version: v1.8.0-rc.1
+Test signers
+  Ada  g1v9egh6yeqaehnyqlyjmqkwxgkzx7d988vmw263
+  Bo   g1mkne4lkyuve8zfxuwpkm6av5e6mvhqd7lm7vqk
+  Cy   g1a3nc7mstpurrdql3ypaxl7t2mcqhlaa75gc82u
+Loopback chain third-seat-test-467444
+Registry gno.land/r/demo/thirdseat
+Independent consumer gno.land/r/demo/seatdoor
+ada   CreateBoard  height 3  tx AwiKq5G4KGXh/Q3QlSLm7qYnM6xq2h4/qzV46AJadZI=
+Issued roster · 1 Letterpress (Ada) · 2 Field Recording (Bo) · 3 Bookbinding (Cy)
+ada   AddSeat      height 5  tx dteJUCafuJvanAg6E37jeava7UwrCaETgceTX4SACqI=
+ada   AddSeat      height 7  tx ykyUVGtuhyFU8I+32rAYl1+pr6OF7mm+0ctr5R/ErEc=
+ada   AddSeat      height 9  tx TxlpSkQaacfCfsSrRnYRvn640rd3ehJeDs5J42XrAOg=
+ada   OpenBoard    height 11  tx QjEnf9eipawnI5LhB/srvhsouTiQeGmnAHNblQv2yQ8=
+ada   Offer        height 13  tx /ejtVqW+qpfwMUfRc8ab652h3cxJueFBc7K4NnZCHQE=
+bo    Offer        height 15  tx 1ebGhEM6wrnM2aeuQFGjyFJ5WEydswPAH95ZgUtYM68=
+cy    Offer        height 17  tx uYFLNEmcR5vAvJOBOMinYl6Z5jwlL6ZOnibTy3r3Fuo=
+cy    Withdraw     height 19  tx V1dmBIL4AqSNc6vB+p0/3kgcgoN44rdulq+AOp7xDDs=
+Rejected withdrawn consent with current revisions (missing approval for next seat)
+Seat Door · seat 1 · g1v9egh6yeqaehnyqlyjmqkwxgkzx7d988vmw263 · READY
+Seat Door · seat 2 · g1mkne4lkyuve8zfxuwpkm6av5e6mvhqd7lm7vqk · READY
+Seat Door · seat 3 · g1a3nc7mstpurrdql3ypaxl7t2mcqhlaa75gc82u · READY
+cy    Offer        height 23  tx gcVA0G+va0g1gA6r07nT1CWpBN4B1RCxKwEd3UQ7X5Q=
+Rejected old revisions after re-offer (stale approval)
+ada   Settle       height 27  tx 4gvMiMWJi0OEZggtjycZbBge59jBdmSDJtk1a97fc4A=
+Seat Door · seat 1 · g1a3nc7mstpurrdql3ypaxl7t2mcqhlaa75gc82u · READY
+Seat Door · seat 2 · g1v9egh6yeqaehnyqlyjmqkwxgkzx7d988vmw263 · READY
+Seat Door · seat 3 · g1mkne4lkyuve8zfxuwpkm6av5e6mvhqd7lm7vqk · READY
+Seat Door · seat 1 · g1v9egh6yeqaehnyqlyjmqkwxgkzx7d988vmw263 · WRONG HOLDER
+cy    Redeem       height 29  tx sW52dlnehzx4DVRMjiXgww7XPQABtkuqekoNA5rlTQg=
+Seat Door · seat 1 · g1a3nc7mstpurrdql3ypaxl7t2mcqhlaa75gc82u · CHECKED IN
+Rejected second check-in (seat already checked in)
+PASS — three signed offers, rollback, atomic rotation and reusable admission.

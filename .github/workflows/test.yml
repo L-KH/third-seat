@@ -1,0 +1,29 @@
+name: Test Third Seat
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Test the live desk
+        run: node --test tests/*.test.cjs
+      - name: Install the pinned Onyx runtime
+        run: |
+          bash scripts/install-gno-linux.sh "$RUNNER_TEMP/third-seat-gno"
+          echo "$RUNNER_TEMP/third-seat-gno/bin" >> "$GITHUB_PATH"
+          echo "GNOROOT=$RUNNER_TEMP/third-seat-gno/sources" >> "$GITHUB_ENV"
+          echo "GNOHOME=$RUNNER_TEMP/third-seat-gno/home" >> "$GITHUB_ENV"
+      - name: Lint and test Gno modules and signed transactions
+        run: bash scripts/test-local.sh

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f3e9">
+  <title>Third Seat · Workshop seat exchange</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23142b3b'/%3E%3Cpath d='M5 10h22v5a2 2 0 0 0 0 4v4H5v-4a2 2 0 0 0 0-4z' fill='%23f19a72'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="network.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to exchange</a>
+  <header class="masthead">
+    <div class="wrap mast-inner">
+      <a class="brand" href="index.html" aria-label="Third Seat home"><span class="brand-mark" aria-hidden="true"></span>Third Seat</a>
+      <nav aria-label="Primary navigation"><a href="index.html" class="active" aria-current="page">Rehearsal</a><a href="live.html">Live desk <span aria-hidden="true">↗</span></a></nav>
+    </div>
+  </header>
+  <main id="main" class="wrap" tabindex="-1">
+    <section class="intro" aria-labelledby="page-title">
+      <div class="lede">
+        <div class="kicker"><span class="tiny-ticket" aria-hidden="true"></span> Local rehearsal</div>
+        <h1 id="page-title">The seat <em>exchange.</em></h1>
+        <p>Three people hold the workshop seat someone else wants. Close the loop and exchange all three tickets in one move.</p>
+      </div>
+      <aside class="dispatch" aria-labelledby="dispatch-title">
+        <div class="dispatch-head"><h2 id="dispatch-title">Exchange status</h2><span class="route" aria-label="Proposed route: seat 1 to 2, 2 to 3, and 3 to 1">01<span>→</span>02<span>→</span>03<span>→</span>01</span></div>
+        <div class="progress-row"><strong id="progress-count">2<span>/3</span></strong><span id="progress-label">holders opted in</span></div>
+        <div class="progress-rail" id="progress-rail" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></div>
+        <button id="settle" class="settle" type="button"><span id="settle-label">Try exchange</span><span aria-hidden="true">→</span></button>
+        <p id="dispatch-hint">Cy’s consent is still needed.</p>
+      </aside>
+    </section>
+    <section class="ticket-section" aria-labelledby="tickets-title">
+      <div class="section-bar">
+        <div><h2 id="tickets-title">Workshop tickets</h2><p id="tickets-hint">Manage each holder’s permission to trade.</p></div>
+        <button class="text-button" id="reset" type="button"><span aria-hidden="true">↺</span> Reset rehearsal</button>
+      </div>
+      <div id="tickets" class="ticket-grid"></div>
+    </section>
+    <noscript><p class="notice">Enable JavaScript to run the local rehearsal. Use the <a href="live.html">live desk</a> for the Gno realm.</p></noscript>
+    <div class="desk-grid">
+      <section class="record" aria-labelledby="record-title">
+        <div class="section-bar compact"><h2 id="record-title">Exchange receipt</h2><span class="micro">Local record</span></div>
+        <p class="empty-receipt" id="empty-receipt">The receipt appears after the three holders exchange seats.</p>
+        <div id="receipt" hidden></div>
+        <details id="history"><summary>Activity log <span id="history-count"></span></summary><ol id="activity"></ol></details>
+      </section>
+      <section class="door" aria-labelledby="door-title">
+        <div class="section-bar compact"><h2 id="door-title">Door check</h2><span class="micro">Entry desk</span></div>
+        <p id="door-hint">After the exchange, present a holder’s pass at the workshop door.</p>
+        <form id="door-form"><div class="field-row"><label>Workshop seat<select id="door-seat" disabled></select></label><label>Presenter<select id="door-holder" disabled></select></label></div>
+          <button type="submit" id="check-in" class="door-button" disabled>Check in <span aria-hidden="true">→</span></button>
+        </form>
+        <p id="door-result" class="door-feedback" aria-live="polite"></p>
+      </section>
+    </div>
+    <section class="network-row" aria-labelledby="live-title">
+      <div><h2 id="live-title">Live realm</h2><p id="realm-description">This rehearsal runs in your browser. The live desk reads a configured Gno realm.</p><div id="direct-links"></div></div>
+      <a href="live.html" class="desk-link">Open live desk <span aria-hidden="true">↗</span></a>
+    </section>
+  </main>
+  <footer class="wrap"><span>Third Seat</span><span>Workshop seat exchange</span></footer>
+  <div class="sr-only" id="announcement" role="status" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
