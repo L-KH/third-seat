@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f3e9">
-  <title>Illustrated explainer · Third Seat</title>
+  <title>The cinematic cut · Third Seat</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="film.css">
 </head>
@@ -16,20 +16,14 @@
   </div></header>
   <main class="wrap film-page" id="film">
     <h1>Why the third seat matters.</h1>
-    <p class="film-intro">Three people want different workshops. This illustrated explainer, generated with Google NotebookLM, follows their choices around the ring.</p>
-    <video controls playsinline preload="metadata" aria-label="Third Seat illustrated NotebookLM explainer" id="notebook-video">
+    <p class="film-intro">Three miniature workshops set the scene for a real exchange. This cut pairs Google NotebookLM’s animation and narration with the public Onyx record.</p>
+    <video controls playsinline preload="metadata" poster="assets/notebook-cover.jpg" aria-label="Third Seat cinematic NotebookLM film">
       <source src="notebook-film.mp4" type="video/mp4">
       <track kind="captions" src="notebook.en.vtt" srclang="en" label="English">
       <a href="notebook-film.mp4">Download the explainer</a>
     </video>
-    <div class="film-meta"><span>NotebookLM explainer · English captions</span><a href="notebook-film.mp4" download>Download MP4</a></div>
+    <div class="film-meta"><span>Cinematic cut · 1 min 24 sec · English captions</span><a href="notebook-film.mp4" download>Download MP4</a></div>
     <section class="film-evidence" aria-labelledby="next-title"><div><h2 id="next-title">Take Cy’s seat.</h2><p>Open the rehearsal, withdraw a request and see whose ticket still works.</p></div><div class="film-links"><a class="action-primary" href="index.html">Try the exchange →</a><a href="watch.html">Watch the 69-second product demo →</a></div></section>
   </main>
-  <script>
-    const film = document.getElementById("notebook-video");
-    film.addEventListener("loadedmetadata", () => {
-      film.classList.toggle("vertical", film.videoHeight > film.videoWidth);
-    });
-  </script>
 </body>
 </html>

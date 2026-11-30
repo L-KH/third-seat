@@ -2,7 +2,6 @@
 .film-page h1 {font:400 clamp(40px,6vw,76px)/1.02 var(--serif);letter-spacing:-.055em;margin:0 0 12px}
 .film-intro,.film-evidence p {max-width:68ch;font-size:clamp(1rem,1.5vw,1.14rem);line-height:1.5;color:var(--muted)}
 .film-page video {display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:var(--ink);margin-top:clamp(18px,3vw,30px);border:1px solid var(--ink)}
-.film-page video.vertical {aspect-ratio:9/16;width:min(100%,390px);margin-inline:auto}
 .film-meta {display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px 16px;padding:12px 0 17px;border-bottom:1px solid var(--line);font-size:.9rem;color:var(--muted)}
 .film-meta a,.film-alternative a,.film-links>a {font-weight:650}
 .film-evidence {display:flex;justify-content:space-between;align-items:center;gap:clamp(20px,4vw,60px);padding-block:22px 24px}

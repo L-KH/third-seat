@@ -1,68 +1,80 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:04.900
-Direct ticket trades fail when nobody has
-exactly what the other person wants.
+00:00:00.100 --> 00:00:02.600
+Picture three fully booked workshops.
 
-00:00:04.900 --> 00:00:09.000
-Third Seat solves this gridlock
-using an atomic ring exchange.
+00:00:02.600 --> 00:00:07.500
+Everyone has a seat, but they don’t necessarily
+have the seat they actually want.
 
-00:00:09.000 --> 00:00:10.500
-Take three attendees.
+00:00:07.850 --> 00:00:11.650
+Ada has a Letterpress ticket,
+but wants Field Recording.
 
-00:00:10.500 --> 00:00:15.500
-Ada holds Letterpress, Bo holds Field Recording,
-and Cy holds Bookbinding.
+00:00:11.650 --> 00:00:14.750
+Bo holds Field Recording, but wants Bookbinding.
 
-00:00:15.500 --> 00:00:20.500
-Ada wants Recording, Bo wants Bookbinding,
-and Cy wants Letterpress.
+00:00:14.750 --> 00:00:16.750
+A direct trade is impossible.
 
-00:00:20.500 --> 00:00:22.500
-Direct swaps are impossible.
+00:00:16.750 --> 00:00:20.230
+Cy has Bookbinding, but wants Letterpress.
 
-00:00:22.500 --> 00:00:27.300
-They each sign an offer, but if Cy
-withdraws his proposal, nothing moves.
+00:00:20.470 --> 00:00:23.360
+This is where a protocol called Third Seat comes in.
 
-00:00:27.300 --> 00:00:32.300
-Everyone keeps their original seat, and
-Cy’s earlier offer instantly expires.
+00:00:23.680 --> 00:00:26.130
+It takes these individual conflicting desires
 
-00:00:32.300 --> 00:00:38.300
-Once three fresh approvals form a complete
-circle, the Gno exchange realm verifies them.
+00:00:26.130 --> 00:00:29.180
+and converts them into signed cryptographic offers.
 
-00:00:38.300 --> 00:00:40.300
-It executes one atomic rotation.
+00:00:29.750 --> 00:00:32.350
+If any person in the proposed trade gets cold feet
 
-00:00:40.300 --> 00:00:46.300
-In a single transaction, Ada gets Recording,
-Bo gets Bookbinding, and Cy gets Letterpress.
+00:00:32.350 --> 00:00:34.500
+and withdraws, the ring instantly breaks.
 
-00:00:46.300 --> 00:00:51.300
-At the venue, a separate door application
-reads this exchange realm directly.
+00:00:34.500 --> 00:00:37.200
+Nothing moves and everyone keeps their starting ticket.
 
-00:00:51.300 --> 00:00:58.300
-Cy successfully checks in once with Letterpress,
-while Ada’s old credential is automatically refused.
+00:00:37.510 --> 00:00:40.020
+[On screen] Cy approves Letterpress again.
+All three requests now match.
 
-00:00:58.300 --> 00:01:02.800
-This demonstration ran a three-wallet proof
-locally using the Onyx runtime.
+00:00:40.300 --> 00:00:43.480
+The protocol executes this as an atomic transaction.
 
-00:01:02.800 --> 00:01:08.300
-But that exact three-way swap is fully functional
-right now in a public browser rehearsal,
+00:00:43.480 --> 00:00:49.080
+That means it moves all three workshop seats together
+in one single network action.
 
-00:01:08.300 --> 00:01:10.300
-without even needing a wallet.
+00:00:49.350 --> 00:00:52.970
+Ada claims Field Recording, Bo takes Bookbinding,
 
-00:01:10.300 --> 00:01:14.300
-So you can break the gridlock and test
-the atomic ring exchange for yourself
+00:00:52.970 --> 00:00:54.780
+and Cy secures Letterpress.
 
-00:01:14.300 --> 00:01:20.300
-at l-kh.github.io/third-seat/.
+00:00:55.340 --> 00:00:58.650
+The network recorded this specific three-way exchange
+
+00:00:58.650 --> 00:01:01.340
+on a public receipt board titled Town Hall Receipt,
+
+00:01:01.340 --> 00:01:06.200
+confirmed in block 1,526,227.
+
+00:01:06.250 --> 00:01:08.920
+At the venue, an independent register reads
+
+00:01:08.920 --> 00:01:11.670
+that newly updated on-chain roster directly.
+
+00:01:12.060 --> 00:01:15.150
+Cy successfully checked into the Letterpress workshop
+
+00:01:15.150 --> 00:01:18.600
+by signing a cryptographic challenge at the entrance station.
+
+00:01:18.930 --> 00:01:21.390
+A spent seat cannot be used twice.
