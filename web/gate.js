@@ -46,7 +46,10 @@
     }
     box.replaceChildren(canvas);
   }
-  if (typeof module !== "undefined" && module.exports) module.exports = {positive, newReference, attendeeLink, doorDecision};
+  // The public RedeemAt used 3,025,670 gas. Use the tested Onyx allowance
+  // and simulate to catch predictable failures before broadcast.
+  const checkInLimits = {gas: 30000000, fee: "30000ugnot", deposit: "5000000ugnot"};
+  if (typeof module !== "undefined" && module.exports) module.exports = {positive, newReference, attendeeLink, doorDecision, checkInLimits};
   if (typeof document === "undefined") return;
   const el = id => document.getElementById(id);
   const net = window.THIRD_SEAT_NETWORK;
@@ -220,7 +223,8 @@
     } else {
       el("command").textContent = "gnokey maketx call -chainid '" + net.chainId + "' -remote '" + net.rpcUrl +
         "' -pkgpath '" + net.realmPath + "' -func RedeemAt -args " + board + " -args " + seat +
-        " -args " + incoming + " -gas-wanted 3000000 -gas-fee 3000ugnot -broadcast YOUR_ONYX_KEY";
+        " -args " + incoming + " -gas-wanted " + checkInLimits.gas + " -gas-fee " + checkInLimits.fee +
+        " -max-deposit " + checkInLimits.deposit + " -simulate test -broadcast YOUR_ONYX_KEY";
     }
     el("refresh").hidden = false; perform(update);
   }

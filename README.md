@@ -59,7 +59,9 @@ Run `node --test` from the repository root. The suite checks the roster import, 
 
 The [CI workflow](.github/workflows/test.yml) also exercises the wallet-free rehearsal in Chromium at four screen widths and the staff-to-holder handoff with two separate browser contexts. This catches regressions where a holder could spend a pass before receiving the venue’s code. To run those checks locally, install Python Playwright and its Chromium browser, then run `python tests/rehearsal_browser.py` and `python tests/attendee_checkin_browser.py`.
 
-To verify the public demonstration directly from an RPC node, run `node scripts/verify-onyx.cjs` with Node 22 or newer and an internet connection. It checks the transaction hashes and results, final holders and the separate venue realm against the [public receipt index](web/evidence/onyx.json).
+The [public receipt](https://l-kh.github.io/third-seat/live.html?board=1#public-proof) links Ada’s, Bo’s and Cy’s individual approvals, the settlement and Cy’s check-in. Each approval shows the workshop the holder gave up and the one they requested.
+
+To verify the demonstration directly from an RPC node, run `node scripts/verify-onyx.cjs` with Node 22 or newer and an internet connection. It compares the signed transaction bytes with the transactions included in all nine Onyx blocks, checks the execution results and final owners, and queries the separate venue realm. The expected hashes are in the [public receipt index](web/evidence/onyx.json).
 
 | Public module | Import path |
 | --- | --- |

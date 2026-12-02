@@ -666,3 +666,20 @@ body[data-role] .hero p:not(.eyebrow) {
 .public-proof .share {
   margin: 0.4rem 0 0;
 }
+#proof-offers {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+}
+#proof-offers li {
+  display: grid;
+  grid-template-columns: 3rem 1fr auto;
+  align-items: baseline;
+  gap: .4rem;
+  padding: .6rem 0;
+  border-top: 1px solid #c9c3b6;
+}
+@media (max-width: 640px) {
+  #proof-offers li { grid-template-columns: 2.5rem 1fr; }
+  #proof-offers a { grid-column: 2; }
+}

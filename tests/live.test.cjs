@@ -313,6 +313,13 @@ test("public fixture names and receipts are scoped by chain, registry, consumer 
   const publicBoard = { id: 1, organizer: proof.registry.split("/")[2] };
   const fixture = publishedRun(network, publicBoard, proof);
   assert.equal(fixture.actors.Cy, proof.actors.Cy);
+  assert.deepEqual(fixture.offers.map(({ actor, from, to }) => [actor, from, to]), [
+    ["Ada", 1, 2], ["Bo", 2, 3], ["Cy", 3, 1],
+  ]);
+  assert.equal(publishedRun(network, { ...publicBoard, id: 2 }, proof), null);
+  const broken = structuredClone(proof);
+  broken.transactions.find((tx) => tx.signer === "ada").hash = "invalid";
+  assert.deepEqual(publishedRun(network, publicBoard, broken).offers.map((offer) => offer.actor), ["Bo", "Cy"]);
   assert.equal(fixture.settle.height, 1526227);
   assert.equal(fixture.redeem.height, 1526228);
   const link = new URL(receiptUrl(network, fixture.settle.hash));

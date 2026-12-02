@@ -159,6 +159,7 @@
     if (
       !net ||
       !board ||
+      board.id !== 1 ||
       !proof ||
       net.chainId !== "onyx-1" ||
       proof.network?.chainId !== net.chainId ||
@@ -179,7 +180,19 @@
     } catch {
       return null;
     }
-    return { actors, settle, redeem };
+    const offers = [];
+    for (const [actor, from, to] of [["Ada", 1, 2], ["Bo", 2, 3], ["Cy", 3, 1]]) {
+      const tx = proof.transactions.find((entry) =>
+        entry.action === `Offer 1 ${from} ${to}` && entry.signer === actor.toLowerCase());
+      if (!tx || !positive(tx.height) || tx.height >= settle.height) continue;
+      try {
+        hashForRPC(tx.hash);
+        offers.push({ actor, from, to, tx });
+      } catch {
+        continue;
+      }
+    }
+    return { actors, offers, settle, redeem };
   }
   function receiptUrl(net, hash) {
     const url = new URL("tx", net.rpcUrl.replace(/\/?$/, "/"));
@@ -420,8 +433,11 @@
     el("add").querySelector("button").disabled = !enabled || !board || board.seats.length >= 32;
     el("holder-panel").hidden = recorded || role !== "board" || !mine || board.status === "draft";
     el("withdraw").disabled = !enabled || !mine?.wanted || board?.status !== "open" || mine.redeemed;
+    el("want").disabled = !enabled || !mine || mine.redeemed ||
+      board?.status !== "open" || el("want").options.length <= 1;
     el("offer").querySelector("button").disabled =
-      !enabled || !mine || mine.redeemed || board?.status !== "open" || !el("want").options.length;
+      !enabled || !mine || mine.redeemed || board?.status !== "open" ||
+      !el("want").value || Number(el("want").value) === mine.wanted;
     el("check-door").querySelector("button").disabled = busy || !ready;
     el("rings")
       .querySelectorAll("button")
@@ -497,36 +513,41 @@
     el("rings").replaceChildren();
     el("public-proof").hidden = true;
     el("proof-links").replaceChildren();
+    el("proof-offers").replaceChildren();
+    el("proof-retry").hidden = !(proofIndex === null && board?.id === 1 && role === "board");
     el("door-result").textContent = "";
     doorRequest++;
     const expr = board ? "Snapshot(" + board.id + ")" : "BoardCount()";
     if (!recorded) el("cli").textContent = readCommand(net, net.realmPath, expr);
     if (board) {
       const known = recorded ? null : publishedRun(net, board, proofIndex);
-      const actors = feed?.actors || (known && board.id === 1 ? known.actors : null);
+      const actors = feed?.actors || known?.actors;
       if (known && role === "board") {
-        function proofLink(text, href) {
+        function proofLink(text, href, container = el("proof-links")) {
           const a = textNode("a", text);
           a.href = href;
           if (new URL(href).origin !== location.origin) {
             a.target = "_blank";
             a.rel = "noopener noreferrer";
           }
-          el("proof-links").append(a);
+          container.append(a);
         }
         el("public-proof").hidden = false;
-        if (board.id === 1) {
-          proofLink("Settlement · block " + known.settle.height, receiptUrl(net, known.settle.hash));
-          proofLink(
-            "Holder check-in · block " + known.redeem.height,
-            receiptUrl(net, known.redeem.hash),
-          );
-          proofLink("Verify Cy at the door →", link("door", { seat: 1, address: known.actors.Cy }));
-          if (scrollToProof) {
-            scrollToProof = false;
-            requestAnimationFrame(() => el("public-proof").scrollIntoView({block:"center"}));
-          }
-        } else proofLink("Open board 1 and inspect the signed receipts →", link("board", { board: 1 }));
+        for (const {actor, from, to, tx} of known.offers) {
+          const origin = board.seats[from - 1], destination = board.seats[to - 1];
+          if (!origin || !destination) continue;
+          const row = document.createElement("li");
+          row.append(textNode("strong", actor), textNode("span", origin.label + " → " + destination.label));
+          proofLink("Approval · block " + tx.height, receiptUrl(net, tx.hash), row);
+          el("proof-offers").append(row);
+        }
+        proofLink("Settlement · block " + known.settle.height, receiptUrl(net, known.settle.hash));
+        proofLink("Holder check-in · block " + known.redeem.height, receiptUrl(net, known.redeem.hash));
+        proofLink("Verify Cy at the door →", link("door", { seat: 1, address: known.actors.Cy }));
+        if (scrollToProof) {
+          scrollToProof = false;
+          requestAnimationFrame(() => el("public-proof").scrollIntoView({block:"center"}));
+        }
       }
       el("board-id").value = board.id;
       el("board-tag").textContent = "Board " + board.id + " / " + board.status;
@@ -610,7 +631,21 @@
           el("want"),
           board.seats.filter((s) => s.id !== mine.id && !s.redeemed),
         );
-        if (mine.wanted) el("want").value = mine.wanted;
+        const want = el("want");
+        const available = want.options.length > 0;
+        want.add(new Option(available ? "Choose a destination seat" : "No available destination seats", ""), 0);
+        want.options[0].disabled = true;
+        want.value = String(mine.wanted || "");
+        if (want.selectedIndex < 0) want.selectedIndex = 0;
+        let approval = "You have not approved an exchange.";
+        if (board.status !== "open") approval = "This board is closed to exchanges.";
+        else if (mine.redeemed) approval = "You have already checked in.";
+        else if (mine.wanted) {
+          const target = board.seats[mine.wanted - 1];
+          approval = "Current approval: #" + target.id + " · " + target.label + ".";
+          if (target.redeemed) approval += " Its holder has already checked in. Change or withdraw this approval.";
+        }
+        el("offer-status").textContent = approval;
       }
       if (board.status === "open" && role === "board") {
         const rings = findRings(board.seats);
@@ -663,7 +698,7 @@
         const id = requested || count;
         next = parseSnapshot(await evaluate(net, net.realmPath, "Snapshot(" + id + ")"), id);
       }
-      if (proofIndex === undefined && net.chainId === "onyx-1" && location.protocol !== "file:") {
+      if (proofIndex == null && next?.id === 1 && net.chainId === "onyx-1" && location.protocol !== "file:") {
         try {
           const res = await fetch("evidence/onyx.json", { signal: AbortSignal.timeout(4000) });
           proofIndex = res.ok ? await res.json() : null;
@@ -684,7 +719,7 @@
     } catch (error) {
       el("live-recovery").hidden = false;
       board = null;
-      currentId = null;
+      currentId = requested;
       el("total").textContent = "";
       render();
       throw error;
@@ -845,12 +880,16 @@
   onForm("create", (data) => sign("CreateBoard", [validName(data.get("title"))]));
   onForm("add", (data) => {
     const holder = data.get("holder").trim();
-    if (!addressPattern.test(holder)) fail("Enter a Gno address starting with g1.");
+    if (!window.ThirdSeatRoster.validAddress(holder)) fail("Check the holder’s Gno address and paste it again.");
     sign("AddSeat", [board.id, validName(data.get("label")), holder]);
   });
   el("open-board").addEventListener("click", () => sign("OpenBoard", [board.id]));
   el("close-board").addEventListener("click", () => sign("CloseBoard", [board.id]));
-  onForm("offer", () => sign("Offer", [board.id, mySeat().id, el("want").value]));
+  el("want").addEventListener("change", controls);
+  onForm("offer", () => {
+    if (!el("offer").querySelector("button").disabled)
+      sign("Offer", [board.id, mySeat().id, el("want").value]);
+  });
   el("withdraw").addEventListener("click", () => sign("Withdraw", [board.id, mySeat().id]));
   function clearDoor() {
     doorRequest++;
@@ -870,24 +909,19 @@
     gate.searchParams.set("board", board.id);
     gate.searchParams.set("seat", el("door-seat").value || "1");
     el("gate-link").href = gate.href;
-    if (
-      !recorded &&
-      role === "door" &&
-      positive(el("door-seat").value) &&
-      addressPattern.test(el("door-address").value.trim())
-    )
-      el("cli").textContent = readCommand(
-        net,
-        net.doorPath,
-        admissionExpression(board.id, el("door-seat").value, el("door-address").value.trim()),
-      );
+    if (role === "door") {
+      const seat = el("door-seat").value, address = el("door-address").value.trim();
+      el("cli").textContent = positive(seat) && window.ThirdSeatRoster.validAddress(address)
+        ? readCommand(net, net.doorPath, admissionExpression(board.id, seat, address))
+        : readCommand(net, net.realmPath, "Snapshot(" + board.id + ")");
+    }
   }
   el("door-address").addEventListener("input", clearDoor);
   el("door-seat").addEventListener("change", clearDoor);
   onForm("check-door", () => {
     const address = el("door-address").value.trim(),
       seat = Number(el("door-seat").value);
-    if (!addressPattern.test(address) || !positive(seat)) fail("Enter a valid seat and Gno address.");
+    if (!window.ThirdSeatRoster.validAddress(address) || !positive(seat)) fail("Check the seat number and paste the holder’s full Gno address again.");
     const req = ++doorRequest;
     guarded(async () => {
       el("door-result").textContent = "";
