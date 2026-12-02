@@ -10,6 +10,32 @@ const cy = "g1a3nc7mstpurrdql3ypaxl7t2mcqhlaa75gc82u";
 const csv = `Letterpress,${ada}\nField Recording,${bo}\nBookbinding,${cy}`;
 const draft = {id: 12, status: "draft", seats: [], organizer: ada};
 
+test("sponsor sends exactly one test GNOT to each reviewed wallet after the empty-draft guard", async () => {
+  const host = "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5";
+  const net = {chainId:"onyx-1", rpcUrl:"https://rpc.example", realmPath:"gno.land/r/demo/thirdseat"};
+  const calls = buildCalls({...draft, organizer:host}, host, csv);
+  let coins = "6000000ugnot", chain = net.chainId;
+  const sent = [];
+  const wallet = {
+    GetAccount: async () => ({status:"success", data:{chainId:chain, address:host, coins}}),
+    DoContract: async (tx) => { sent.push(tx); return {status:"success",data:{hash:"test-hash"}}; },
+  };
+  const rpc = async (url) => ({ok:true, json:async () => ({result:url.pathname === "/status" ?
+    {node_info:{network:chain}} : {response:{ResponseBase:{Data:Buffer.from(JSON.stringify(coins)).toString("base64")}}}})});
+  await submitCalls(wallet, net, host, calls, rpc, true);
+  assert.deepEqual(sent[0].messages.slice(5).map(m => [m.type,m.value.from_address,m.value.to_address,m.value.amount]),
+    [ada,bo,cy].map(to => ["/bank.MsgSend",host,to,"1000000ugnot"]));
+  assert.equal(sent[0].messages[0].value.func, "AssertEmptyDraft");
+  assert.equal(sent[0].messages[4].value.func, "OpenBoard");
+  await assert.rejects(submitCalls(wallet, net, host, calls.slice(1), rpc, true), /Sponsorship/);
+  await assert.rejects(submitCalls(wallet, net, host, buildCalls({...draft,organizer:host},host,csv.replace(ada,host)), rpc, true), /Sponsorship/);
+  coins = "3000000ugnot";
+  await assert.rejects(submitCalls(wallet, net, host, calls, rpc, true), /plus the network fee/);
+  chain = "gnoland-1";
+  await assert.rejects(submitCalls(wallet, {...net,chainId:chain}, host, calls, rpc, true), /Sponsorship/);
+  assert.equal(sent.length,1);
+});
+
 test("accepts public Gno addresses and rejects corrupted checksums, casing and wallet prefixes", () => {
   assert.ok([ada, bo, cy].every(validAddress));
   for (const bad of [ada.slice(0, -1) + "q", ada.toUpperCase(), ada.replace("g1","a1"), ada.slice(1), ada + " ", 12]) {

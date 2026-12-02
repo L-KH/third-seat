@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Join the workshop pilot · Third Seat</title>
+  <link rel="stylesheet" href="live.css">
+  <link rel="stylesheet" href="pilot.css">
+  <script defer src="network.js"></script>
+  <script defer src="live.js"></script>
+  <script defer src="pilot.js"></script>
+</head>
+<body class="pilot">
+  <a class="skip" href="#main">Skip to pilot</a>
+  <header class="top"><a class="wordmark" href="index.html"><span aria-hidden="true"></span>Third Seat</a>
+    <nav aria-label="Main"><a href="index.html">Rehearsal</a><a href="pilot.html" aria-current="page">Join a pilot</a></nav>
+  </header>
+  <main id="main">
+    <section class="pilot-intro">
+      <div><p class="eyebrow">Workshop pilot · Onyx testnet</p><h1>Take your seat.</h1>
+        <p>One organizer. Three attendees. Try a workshop swap together, then check in at the door. Allow about 25 minutes.</p></div>
+      <img src="assets/letterpress.png" alt="" width="420" height="240">
+    </section>
+    <fieldset class="roles"><legend>What’s your role?</legend>
+      <label><input name="role" type="radio" value="attendee" checked> Attendee</label>
+      <label><input name="role" type="radio" value="organizer"> Organizer</label>
+    </fieldset>
+    <div class="pilot-columns">
+      <section class="panel"><h2>Set up your wallet</h2>
+        <p>Use desktop Chrome with Adena. If you’re on a phone, open this same link on your wallet computer. Each person uses their own wallet.</p>
+        <div id="install"><a class="action" href="https://adena.app/" target="_blank" rel="noopener noreferrer">Get Adena ↗</a>
+          <p class="minor">Create a fresh wallet in the extension, keep its recovery phrase private, then return here and reload.</p></div>
+        <button id="connect-pilot" type="button">Connect to Onyx</button>
+        <p class="minor">Adena may ask to add or switch to Onyx. Connecting here does not sign a transaction.</p>
+        <details><summary>Manual network settings</summary><p>In Adena, open Settings → Change Network. Choose Onyx or add a custom network.</p>
+          <dl><dt>Network name</dt><dd>Gno Onyx Testnet</dd><dt>Chain ID</dt><dd>onyx-1</dd><dt>RPC</dt><dd>https://rpc.onyx.testnets.gno.land</dd></dl></details>
+        <div id="wallet-card" hidden><h3>Your public Onyx address</h3><code id="pilot-address"></code>
+          <div class="actions"><button id="copy-address" class="quiet">Copy public address</button><button id="balance" class="quiet">Check balance</button></div>
+          <p id="balance-result" aria-live="polite"></p></div>
+        <p id="wallet-status" role="status"></p>
+      </section>
+      <section class="panel" id="attendee-guide"><h2>Join as an attendee</h2>
+        <ol>
+          <li>Copy your public address and send it privately to the organizer. An empty wallet can receive a seat and sponsored test tokens.</li>
+          <li>Wait for your organizer’s event board link. Open it, connect the same wallet, choose the exact workshop seat you want and approve in Adena.</li>
+          <li>After everyone approves, the organizer can settle the ring. Refresh the board to see your new workshop.</li>
+          <li>At the door, open the station’s fresh check-in link on your wallet device. Match the six characters and sign. Staff should see “Admit one.”</li>
+        </ol>
+        <p>If your organizer is sponsoring the session, you can skip the faucet. Otherwise use the <a href="https://faucet.gno.land/" target="_blank" rel="noopener noreferrer">Onyx testnet faucet</a>.</p>
+      </section>
+      <section class="panel" id="organizer-guide" hidden><h2>Host the session</h2>
+        <ol>
+          <li>Open the <a href="pilot-notes.md" download>private session worksheet</a>. Ask three attendees for their public wallet addresses. Use workshop names as seat labels.</li>
+          <li>Fund your own wallet through the <a href="https://faucet.gno.land/" target="_blank" rel="noopener noreferrer">Onyx faucet</a>. For sponsorship, you need more than 3 test GNOT to cover the transfers, fees and storage.</li>
+          <li>Create a fresh board. Paste the three workshop and wallet rows, one per attendee. Review the addresses and optionally select “Fund these three attendees.”</li>
+          <li>Open the board and use <strong>Copy attendee link</strong>. After all three approvals, open the attendee view, refresh, connect and settle. Open the door desk and check in each new holder with a fresh code.</li>
+        </ol>
+        <a class="action" href="live.html?view=organizer&amp;new=1">Create a pilot board →</a>
+      </section>
+    </div>
+    <p class="pilot-note">The Onyx roster, wallet addresses and signed actions are public. Keep names, contact details and feedback in your private session notes.</p>
+  </main>
+</body></html>

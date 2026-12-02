@@ -24,7 +24,7 @@ def main():
         value = query("vm/qeval", "-data", f"{realm}.Snapshot({board})")
         return json.loads(json.loads(re.fullmatch(r"\((.*) string\)", value, re.S)[1]))
 
-    def broadcast(board, owners, expected_error=None, labels=None):
+    def broadcast(board, owners, expected_error=None, labels=None, sponsor_amount=None):
         def call(name, *args):
             return {"@type": "/vm.m_call", "caller": ada, "pkg_path": realm,
                     "func": name, "args": [str(board), *args]}
@@ -36,6 +36,9 @@ def main():
         for label, owner in zip(labels, owners):
             messages.append(call("AddSeat", label, owner))
         messages.append(call("OpenBoard"))
+        if sponsor_amount:
+            messages.extend({"@type": "/bank.MsgSend", "from_address": ada,
+                             "to_address": owner, "amount": sponsor_amount} for owner in owners)
         tx_file.write_text(json.dumps({"msg": messages, "fee": {
             "gas_wanted": "300000000", "gas_fee": "300000ugnot"}, "signatures": None, "memo": ""}))
         account = json.loads(query("auth/accounts/" + ada))["BaseAccount"]
@@ -83,6 +86,26 @@ def main():
     assert full["status"] == "open" and len(full["seats"]) == 32
     assert [(s["label"], s["owner"]) for s in full["seats"]] == list(zip(labels, owners))
     print("Full-capacity roster verified · 32 unique owners, 32 ordered 80-byte labels.")
+
+    attendees = [owner for owner in owners if owner != ada][:3]
+    def balances():
+        result = []
+        for owner in attendees:
+            coins = json.loads(query("bank/balances/" + owner))
+            match = re.search(r"(?:^|,)(\d+)ugnot(?:,|$)", coins)
+            result.append(int(match[1]) if match else 0)
+        return result
+    before = balances()
+    broadcast(5, attendees, "insufficient", sponsor_amount="9000000000000000ugnot")
+    assert snapshot(5)["status"] == "draft" and not snapshot(5)["seats"] and balances() == before
+    broadcast(5, attendees, sponsor_amount="1000000ugnot")
+    assert [s["owner"] for s in snapshot(5)["seats"]] == attendees
+    assert snapshot(5)["status"] == "open"
+    funded = [amount + 1000000 for amount in before]
+    assert balances() == funded
+    broadcast(5, attendees, "bulk roster requires an empty draft", sponsor_amount="1000000ugnot")
+    assert balances() == funded
+    print("Sponsored pilot verified · three exact transfers, rollback on insufficient funds, repeat blocked.")
 
 
 if __name__ == "__main__":

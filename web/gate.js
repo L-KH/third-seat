@@ -181,11 +181,7 @@
       return;
     }
     if (!window.adena) throw new Error("Open this link in an Adena-enabled browser or use the gnokey command below.");
-    const connected = await window.adena.AddEstablish("Third Seat");
-    if (connected?.status !== "success" && connected?.type !== "ALREADY_CONNECTED") {
-      throw new Error(connected?.message || "Wallet connection declined.");
-    }
-    const account = await client.walletAccount(window.adena, net);
+    const account = await client.connectWallet(window.adena, net);
     const ticket = await readTicket();
     if (ticket.redeemed) { await update(); return; }
     if (account.address !== ticket.owner) throw new Error("This wallet does not hold the seat. Switch to the current holder’s wallet.");

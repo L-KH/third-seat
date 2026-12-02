@@ -107,7 +107,7 @@
     return sendCalls(buildCalls(board, organizer, text));
   }
 
-  function mount(element, {onPublish}) {
+  function mount(element, {onPublish, allowSponsorship = false}) {
     const doc = element.ownerDocument;
     function node(tag, content) {
       const item = doc.createElement(tag);
@@ -141,10 +141,16 @@
     const publishButton = node("button", "Publish roster and open board");
     publishButton.type = "button";
     const eligibility = node("p");
+    const funding = node("label");
+    funding.className = "pilot-funding";
+    const sponsor = node("input");
+    sponsor.type = "checkbox";
+    sponsor.id = "sponsor-pilot";
+    funding.append(sponsor, doc.createTextNode("Fund these three attendees when opening the board. Each listed wallet receives 1 Onyx test GNOT. Total 3 test GNOT plus network costs."));
     eligibility.className = "minor";
     eligibility.id = "bulk-roster-eligibility";
     publishButton.setAttribute("aria-describedby", eligibility.id);
-    section.append(title, label, help, example, input, status, errors, preview, eligibility, publishButton);
+    section.append(title, label, help, example, input, status, errors, preview, funding, eligibility, publishButton);
     element.replaceChildren(section);
     let context = {}, pending = false, parsed;
 
@@ -153,6 +159,12 @@
         ? "Preview locally. Publishing requires a verified live network and an empty draft."
         : draftBlocker(context.board, context.account);
       const processing = pending || Boolean(context.busy);
+      funding.hidden = !allowSponsorship || !context.board || context.recorded || context.board.status !== "draft" ||
+        context.board.organizer !== context.account || context.board.seats.length !== 0 ||
+        parsed.errors.length !== 0 || parsed.rows.length !== 3 || parsed.rows.some((r) => r.address === context.account);
+      if (funding.hidden) sponsor.checked = false;
+      sponsor.disabled = processing || Boolean(reason);
+      publishButton.textContent = sponsor.checked ? "Open board and send 3 test GNOT" : "Publish roster and open board";
       input.disabled = processing;
       example.hidden = !context.recorded || !context.board?.seats?.length || Boolean(input.value);
       example.disabled = processing;
@@ -195,10 +207,11 @@
       drawPreview();
       input.focus();
     });
-    input.addEventListener("input", drawPreview);
+    input.addEventListener("input", () => { sponsor.checked = false; drawPreview(); });
+    sponsor.addEventListener("change", updateEligibility);
     publishButton.addEventListener("click", async () => {
       if (publishButton.disabled || pending) return;
-      const request = {text: input.value, boardId: context.board.id, organizer: context.account};
+      const request = {text: input.value, boardId: context.board.id, organizer: context.account, sponsorPilot: sponsor.checked};
       pending = true;
       updateEligibility();
       try { await onPublish(request); }
@@ -206,7 +219,11 @@
       finally { pending = false; updateEligibility(); }
     });
     drawPreview();
-    return {setContext(next) { context = next; updateEligibility(); }};
+    return {setContext(next) {
+      if (next.board?.id !== context.board?.id || next.account !== context.account) sponsor.checked = false;
+      context = next;
+      updateEligibility();
+    }};
   }
 
   const api = {validAddress, validName, parseRoster, buildCalls, publish, mount};

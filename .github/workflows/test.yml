@@ -22,6 +22,7 @@ jobs:
         run: |
           "$RUNNER_TEMP/seat-browser/bin/python" tests/rehearsal_browser.py
           "$RUNNER_TEMP/seat-browser/bin/python" tests/attendee_checkin_browser.py
+          "$RUNNER_TEMP/seat-browser/bin/python" tests/pilot_browser.py
   test:
     runs-on: ubuntu-24.04
     timeout-minutes: 15

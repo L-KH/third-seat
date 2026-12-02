@@ -12,6 +12,10 @@ Third Seat lets attendees name the **exact seat** they would accept. When those 
 
 ## Try the exchange
 
+For a four-person session, share [Join the pilot](https://l-kh.github.io/third-seat/pilot.html) with one organizer and three attendees. Each attendee connects their own wallet and sends the organizer a public address. The organizer can fund all three with 1 Onyx test GNOT each in the same transaction that opens the roster. Funding is optional and off by default. The empty-draft guard prevents a second successful payment for that roster. The [facilitator worksheet](web/pilot-notes.md) records setup time, interventions, approvals and door outcomes.
+
+After the session, run `node scripts/pilot-results.cjs BOARD_NUMBER` to read the live roster, settlement count and independent door results. Compare them with what the participants actually did and wanted.
+
 Open [the interactive rehearsal](https://l-kh.github.io/third-seat/). Approve Cy's request and settle the ring. Compare the before and after owners, then try Ada's original pass at Letterpress. Reset, change Bo's requested seat to Letterpress, approve the new choice and try the resulting two-person swap. Cy keeps Bookbinding. For an offline rehearsal, open `web/index.html` from your downloaded checkout.
 
 The [live desk](https://l-kh.github.io/third-seat/live.html?board=2) reads Onyx and asks for a wallet signature for each write. Board 2 was seeded with a complete ring anyone with a funded Onyx wallet can relay once. Its current state is visible to everyone. The [recorded walkthrough](https://l-kh.github.io/third-seat/live.html?mode=recorded&board=1&stage=withdrawn) separately shows six stages of a private-node run, including the withdrawn offer. It never requests a wallet.

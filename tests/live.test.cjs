@@ -17,6 +17,35 @@ const hash = Buffer.alloc(32, 0xfb).toString("base64");
 const fetchResult = (result) => async () => ({ ok: true, json: async () => ({ result }) });
 const node = (name) => fetchResult({ node_info: { network: name } });
 const success = (data) => ({ status: "success", data });
+test("first-time wallet adds missing Onyx, verifies the switch, and respects a declined prompt", async () => {
+  const {connectWallet} = require("../web/live.js");
+  let chain = "gnoland-1", added = false, decline = false;
+  const steps = [];
+  const wallet = {
+    AddEstablish: async () => ({status:"failure",type:"ALREADY_CONNECTED"}),
+    GetNetwork: async () => success({chainId:chain}),
+    GetAccount: async () => success({chainId:chain,address:holder}),
+    SwitchNetwork: async (id) => {
+      steps.push("switch");
+      if (decline) return {status:"failure",type:"SWITCH_NETWORK_REJECTED",message:"User declined"};
+      if (!added) return {status:"failure",type:"UNADDED_NETWORK"};
+      chain = id; return success({});
+    },
+    AddNetwork: async (params) => {
+      assert.deepEqual(params,{chainId:net.chainId,rpcUrl:net.rpcUrl,chainName:"Gno Onyx Testnet"});
+      steps.push("add"); added = true; return success({});
+    },
+  };
+  assert.equal((await connectWallet(wallet,net,node(net.chainId))).address,holder);
+  assert.deepEqual(steps,["switch","add","switch"]);
+  await connectWallet(wallet,net,node(net.chainId));
+  assert.equal(steps.length,3);
+  chain = "gnoland-1"; decline = true;
+  await assert.rejects(connectWallet(wallet,net,node(net.chainId)), /declined/);
+  assert.deepEqual(steps,["switch","add","switch","switch"]);
+  await assert.rejects(connectWallet(wallet,net,node("other")), /does not match/);
+  assert.equal(steps.length,4);
+});
 const board = {
   id: 1,
   title: "Métal",
@@ -290,10 +319,13 @@ test("an unfunded account cannot initiate a wallet signature and a batch stays o
     { func: "AddSeat", args: ["1", "Bookbinding", holder] },
     { func: "OpenBoard", args: ["1"] },
   ];
-  await assert.rejects(submitCalls(wallet, net, holder, calls, node(net.chainId)), /Fund/);
+  let liveCoins = "";
+  const balanceRPC = (url) => url.pathname === "/status" ? node(net.chainId)() :
+    fetchResult({response:{ResponseBase:{Data:Buffer.from(JSON.stringify(liveCoins)).toString("base64")}}})();
+  await assert.rejects(submitCalls(wallet, net, holder, calls, balanceRPC), /Fund/);
   assert.equal(sent.length, 0);
-  account.coins = "300000ugnot";
-  assert.equal(await submitCalls(wallet, net, holder, calls, node(net.chainId)), hash);
+  liveCoins = "300000ugnot"; // Sponsorship landed while Adena still reports zero.
+  assert.equal(await submitCalls(wallet, net, holder, calls, balanceRPC), hash);
   assert.equal(sent.length, 1);
   assert.deepEqual(
     sent[0].messages.map((m) => m.value.func),

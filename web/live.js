@@ -222,22 +222,75 @@
     if (!addressPattern.test(account.address)) fail("Adena returned an invalid address.");
     return account;
   }
+  async function connectWallet(adena, net, fetcher) {
+    if (!adena) fail("Open this page in desktop Chrome with Adena installed, then reload it.");
+    const connection = await adena.AddEstablish("Third Seat");
+    if (connection?.type !== "ALREADY_CONNECTED") walletData(connection);
+    const current = walletData(await (adena.GetNetwork ? adena.GetNetwork() : adena.GetAccount()));
+    if (current?.chainId !== net.chainId) {
+      if (net.chainId !== "onyx-1" || !adena.SwitchNetwork)
+        fail("In Adena settings, choose " + net.chainId + ", then connect again.");
+      await verifyNetwork(net, fetcher);
+      let switched = await adena.SwitchNetwork(net.chainId);
+      if (switched?.type === "UNADDED_NETWORK" && adena.AddNetwork) {
+        const added = await adena.AddNetwork({chainId: net.chainId, rpcUrl: net.rpcUrl, chainName: "Gno Onyx Testnet"});
+        if (added?.type !== "NETWORK_ALREADY_EXISTS") walletData(added);
+        switched = await adena.SwitchNetwork(net.chainId);
+      }
+      if (switched?.type !== "REDUNDANT_CHANGE_REQUEST") walletData(switched);
+    }
+    return walletAccount(adena, net);
+  }
+  async function onyxBalance(net, address, fetcher) {
+    if (net.chainId !== "onyx-1" || !addressPattern.test(address)) fail("Expected an Onyx wallet.");
+    await verifyNetwork(net, fetcher);
+    const {response} = await rpc(net, "abci_query", {path: "bank/balances/" + address}, fetcher);
+    const data = readBase(response?.ResponseBase ?? response);
+    if (!data) fail("Onyx did not return a balance. Try again.");
+    const coins = JSON.parse(decode(data));
+    const balance = ugnotBalance({coins});
+    if (balance === null) fail("Onyx returned an unreadable balance. Try again.");
+    return balance;
+  }
+  async function availableBalance(net, info, fetcher, minimum = 0n) {
+    const cached = ugnotBalance(info);
+    if (net.chainId === "onyx-1" && (cached === null ? minimum > 0n : BigInt(cached) <= minimum))
+      return onyxBalance(net, info.address, fetcher);
+    return cached;
+  }
   async function submitCall(adena, net, expected, func, args, fetcher) {
     return submitCalls(adena, net, expected, [{ func, args }], fetcher);
   }
-  async function submitCalls(adena, net, expected, calls, fetcher) {
+  async function submitCalls(adena, net, expected, calls, fetcher, sponsorPilot = false) {
     if (!expected) fail("Connect your wallet first.");
     await verifyNetwork(net, fetcher);
     const account = await walletAccount(adena, net);
     const caller = account.address;
     if (caller !== expected) fail("The active account changed. Reconnect before signing.");
-    if (ugnotBalance(account) === "0") fail("Fund this address with testnet ugnot before signing.");
+    const funds = await availableBalance(net, account, fetcher, sponsorPilot ? 3000000n : 0n);
+    if (funds === "0") fail("Fund this address with testnet ugnot before signing.");
+    const messages = calls.map(({ func, args }) => ({
+      type: "/vm.m_call",
+      value: { caller, send: "", pkg_path: net.realmPath, func, args: args.map(String) },
+    }));
+    if (sponsorPilot) {
+      const seats = calls.slice(1, -1);
+      const boardId = calls[0]?.args[0];
+      const owners = seats.map((s) => s.args[2]);
+      if (net.chainId !== "onyx-1" || calls[0]?.func !== "AssertEmptyDraft" ||
+          calls.at(-1)?.func !== "OpenBoard" || !positive(boardId) || calls.at(-1).args[0] !== boardId ||
+          seats.length !== 3 || seats.some((s) => s.func !== "AddSeat" || s.args[0] !== boardId) ||
+          new Set(owners).size !== 3 || owners.includes(caller) || owners.some((a) => !addressPattern.test(a)))
+        fail("Sponsorship requires a new Onyx roster with three distinct attendee wallets.");
+      if (funds !== null && BigInt(funds) <= 3000000n)
+        fail("The organizer needs 3 test GNOT for attendees plus the network fee and storage deposit.");
+      for (const to of owners) messages.push({
+        type: "/bank.MsgSend", value: {from_address: caller, to_address: to, amount: "1000000ugnot"},
+      });
+    }
     const receipt = walletData(
       await adena.DoContract({
-        messages: calls.map(({ func, args }) => ({
-          type: "/vm.m_call",
-          value: { caller, send: "", pkg_path: net.realmPath, func, args: args.map(String) },
-        })),
+        messages,
         networkInfo: { chainId: net.chainId, rpcUrl: net.rpcUrl },
       }),
     );
@@ -296,6 +349,8 @@
       selectRecorded,
       recordedAdmission,
       ugnotBalance,
+      connectWallet,
+      onyxBalance,
       publishedRun,
       receiptUrl,
     };
@@ -305,6 +360,8 @@
     parseSnapshot,
     verifyNetwork,
     walletAccount,
+    connectWallet,
+    onyxBalance,
     submitCall,
     confirmTransaction,
     hashForRPC,
@@ -321,6 +378,7 @@
   const recorded = params.get("mode") === "recorded";
   const role = ["organizer", "door"].includes(params.get("view")) ? params.get("view") : "board";
   const requestedStage = params.get("stage") || "settled";
+  const newEvent = role === "organizer" && !recorded && params.get("new") === "1";
   if (!net && !recorded) {
     el("pending").hidden = false;
     el("preview-link").href = deskLink(location.href, {
@@ -336,7 +394,7 @@
   const selected = new URL(location.href).searchParams.get("board");
   let currentId = positive(selected)
     ? Number(selected)
-    : !recorded && selected === null && positive(net?.featuredBoard)
+    : !recorded && !newEvent && selected === null && positive(net?.featuredBoard)
       ? Number(net.featuredBoard)
       : null;
   let board = null,
@@ -490,10 +548,8 @@
           : "Connect to sign for your seat.";
     el("funding").textContent =
       balance === "0" && account
-        ? "This address has zero testnet ugnot. Copy your address, request tokens from the Onyx faucet, then reconnect to update your balance."
-        : "In Adena, select " +
-          net.chainId +
-          ". A funded wallet can sign transactions. New Onyx wallets can request free test tokens from the faucet.";
+        ? "Your wallet is empty. If the organizer is funding your seat, wait for the board to open. Otherwise use the testnet faucet. Reconnect after funding."
+        : "Connect Adena to " + net.chainId + ". You'll be asked to approve a network change if needed. Reading the board is free.";
     el("faucet").hidden = net.chainId !== "onyx-1";
   }
   function render() {
@@ -694,7 +750,7 @@
       let next = null;
       if (requested != null && (!positive(requested) || requested > count))
         fail("Board " + requested + " does not exist. The chain has " + count + " boards.");
-      if (count) {
+      if (count && (requested != null || !newEvent)) {
         const id = requested || count;
         next = parseSnapshot(await evaluate(net, net.realmPath, "Snapshot(" + id + ")"), id);
       }
@@ -712,7 +768,10 @@
       el("live-recovery").hidden = true;
       el("total").textContent = count + (count === 1 ? " board" : " boards") + " on chain";
       const url = new URL(location.href);
-      if (currentId) url.searchParams.set("board", currentId);
+      if (currentId) {
+        url.searchParams.set("board", currentId);
+        url.searchParams.delete("new");
+      }
       else url.searchParams.delete("board");
       if (location.protocol !== "file:") history.replaceState(null, "", url);
       render();
@@ -795,7 +854,8 @@
   }
   if (role === "organizer" && window.ThirdSeatRoster) {
     rosterEditor = window.ThirdSeatRoster.mount(el("bulk-roster"), {
-      onPublish: ({ text, boardId, organizer }) =>
+      allowSponsorship: !recorded && net?.chainId === "onyx-1",
+      onPublish: ({ text, boardId, organizer, sponsorPilot }) =>
         sign("Publish roster", [], () =>
           window.ThirdSeatRoster.publish({
             text,
@@ -803,7 +863,7 @@
             organizer,
             loadBoard: async (id) =>
               parseSnapshot(await evaluate(net, net.realmPath, "Snapshot(" + id + ")"), id),
-            sendCalls: (calls) => submitCalls(window.adena, net, organizer, calls),
+            sendCalls: (calls) => submitCalls(window.adena, net, organizer, calls, undefined, sponsorPilot),
           }),
         ),
     });
@@ -821,15 +881,10 @@
       account = "";
       balance = null;
       render();
-      const adena = window.adena;
-      if (!adena)
-        fail("Adena is unavailable in this browser. Use the native realm and command-line links below.");
-      const result = await adena.AddEstablish("Third Seat");
-      if (result?.status !== "success" && result?.type !== "ALREADY_CONNECTED")
-        fail(result?.message || "Wallet connection declined.");
-      const info = await walletAccount(adena, net);
+      const info = await connectWallet(window.adena, net);
+      const freshBalance = await availableBalance(net, info);
       account = info.address;
-      balance = ugnotBalance(info);
+      balance = freshBalance;
       el("door-address").value = account;
       render();
       notice("Connected to " + net.chainId + " with " + short(account) + ".", "ok");
@@ -838,10 +893,25 @@
   const reload = (id) =>
     guarded(async () => {
       await refresh(id);
+      if (!account && role !== "door" && window.adena) {
+        try {
+          const saved = sessionStorage.getItem("thirdseat.pilot." + net.chainId);
+          if (saved) {
+            const info = await walletAccount(window.adena, net);
+            if (info.address === saved) {
+              const freshBalance = await availableBalance(net, info);
+              account = saved;
+              balance = freshBalance;
+              el("door-address").value = account;
+              render();
+            }
+          }
+        } catch { /* A different account or browser requires an explicit connection. */ }
+      }
       notice(
         board
           ? "Board read from " + net.chainId + "."
-          : "No boards yet. Connect a wallet to create the first board.",
+          : newEvent ? "Create a new board for your event." : "No boards yet. Connect a wallet to create the first board.",
         "ok",
       );
     });

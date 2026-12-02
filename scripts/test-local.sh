@@ -149,6 +149,7 @@ tx ada CreateBoard 'Atomic import'
 tx ada CreateBoard 'Competing roster edits'
 tx ada AddSeat 3 'Prior booking' "$cy"
 tx ada CreateBoard 'Full workshop roster'
+tx ada CreateBoard 'Sponsored pilot roster'
 printf '%s\n' "$password" | python3 "$project/scripts/bulk-roster-test.py" \
     "$run_dir" "$keyring" "$rpc" "$chain_id" "$realm" "$ada" "$bo" "$cy"
 if [[ -n "$record_path" ]]; then

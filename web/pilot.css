@@ -1,0 +1,31 @@
+@font-face {
+  font-family: "DM Serif Text";
+  src: url("assets/dm-serif-text-regular.ttf") format("truetype");
+  font-display: swap;
+}
+.pilot main { max-width: 1000px; }
+.pilot-intro { display: grid; grid-template-columns: 1.6fr 1fr; gap: 2rem; align-items: center; margin: 2.8rem 0 1.8rem; }
+.pilot-intro h1 { font: normal clamp(3.5rem, 8vw, 6.8rem)/1 var(--serif); letter-spacing: -.06em; margin: .4rem 0 1rem; }
+.pilot-intro p:last-child { max-width: 46ch; font-size: 1.12rem; }
+.pilot-intro img { width: 100%; max-height: 12rem; object-fit: cover; }
+.roles { border: 0; padding: 0; margin: 0 0 1rem; display: flex; gap: .65rem; }
+.roles legend { font-weight: 650; margin-bottom: .5rem; }
+.roles label { border: 1px solid var(--ink); padding: .5rem .8rem; border-radius: 3px; cursor: pointer; display: inline-flex; align-items: center; gap: .4rem; }
+.roles label:has(:checked) { background: var(--ink); color: white; }
+.roles input { appearance: auto; width: 1rem; min-width: 1rem; height: 1rem; accent-color: var(--accent); margin: 0; }
+.pilot-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; }
+.pilot .panel { margin: 0; min-width: 0; }
+.pilot .panel h2 { margin-top: 0; }
+.pilot ol { padding-left: 1.3rem; }
+.pilot li { margin-bottom: .75rem; padding-left: .2rem; }
+.pilot summary { cursor: pointer; }
+.pilot code,.pilot dd { overflow-wrap: anywhere; }
+.pilot dd { margin: .15rem 0 .5rem; }
+.pilot dt { font-weight: bold; }
+.pilot .actions { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .7rem; }
+.pilot-note { margin: 1.2rem 0 3rem; max-width: 75ch; }
+@media(max-width: 680px) {
+  .pilot-columns,.pilot-intro { grid-template-columns: 1fr; }
+  .pilot-intro { margin-top: 2rem; }
+  .pilot-intro img { display: none; }
+}
