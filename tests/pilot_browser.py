@@ -74,6 +74,8 @@ def check(browser, origin):
         assert page.evaluate("navigator.clipboard.readText()") == host
         page.get_by_role("radio", name="Organizer").check()
         expect(page.locator("#organizer-guide")).to_be_visible()
+        page.locator("#invite").click()
+        assert page.evaluate("navigator.clipboard.readText()").endswith(origin + "/pilot.html")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.get_by_role("link", name="Create a pilot board").click()
         expect(page.locator("#account")).to_have_attribute("title", host)

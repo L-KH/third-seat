@@ -11,6 +11,14 @@
   if (location.hash === "#organizer") document.querySelector('input[value="organizer"]').checked = true;
   document.querySelectorAll("input[name=role]").forEach((radio) => radio.addEventListener("change", role));
   role();
+  el("invite").addEventListener("click", async () => {
+    const join = new URL("pilot.html", location.href);
+    const invite = "Can you join a 25-minute workshop seat-swap test? Bring desktop Chrome and use your own fresh Adena wallet. I can cover the Onyx test tokens. Your wallet address and actions will be public. Choose Attendee here: " + join.href;
+    try {
+      await navigator.clipboard.writeText(invite);
+      el("invite-status").textContent = "Invitation copied. Add your meeting time before sending.";
+    } catch { el("invite-status").textContent = invite; }
+  });
   el("install").hidden = !!window.adena;
   async function checkBalance() {
     const info = await client.walletAccount(window.adena, net);

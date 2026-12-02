@@ -62,19 +62,21 @@ chain_id="third-seat-test-$$"
 gnodev local -home "$keyring" -chain-id "$chain_id" -node-rpc-listener "127.0.0.1:$port" \
     -no-web -unsafe-api=false -no-watch -interactive=false >"$run_dir/node.log" 2>&1 &
 node_pid=$!
+realm=$(sed -n 's/^module *= *"\([^"]*\)".*/\1/p' thirdseat/gnomod.toml)
+door=$(sed -n 's/^module *= *"\([^"]*\)".*/\1/p' seatdoor/gnomod.toml)
 ready=false
 for ((attempt=0; attempt<90; attempt++)); do
     if ! kill -0 "$node_pid" 2>/dev/null; then break; fi
     if curl -fsS --max-time 2 "$rpc/status" 2>/dev/null |
-        python3 -c 'import json,sys; sys.exit(json.load(sys.stdin)["result"]["node_info"]["network"] != sys.argv[1])' "$chain_id" 2>/dev/null; then
+        python3 -c 'import json,sys; s=json.load(sys.stdin)["result"]; sys.exit(s["node_info"]["network"] != sys.argv[1] or int(s["sync_info"]["latest_block_height"]) < 1)' "$chain_id" 2>/dev/null &&
+        gnokey query -home "$keyring" -remote "$rpc" -data "$realm.BoardCount()" vm/qeval 2>/dev/null | grep -Fq '(0 uint64)' &&
+        gnokey query -home "$keyring" -remote "$rpc" "auth/accounts/$ada" 2>/dev/null | grep -Fq "$ada"; then
         ready=true
         break
     fi
     sleep 1
 done
 if [[ "$ready" != true ]]; then cat "$run_dir/node.log" >&2; exit 1; fi
-realm=$(sed -n 's/^module *= *"\([^"]*\)".*/\1/p' thirdseat/gnomod.toml)
-door=$(sed -n 's/^module *= *"\([^"]*\)".*/\1/p' seatdoor/gnomod.toml)
 printf 'Loopback chain %s\nRegistry %s\nIndependent consumer %s\n' "$chain_id" "$realm" "$door"
 
 call() {
